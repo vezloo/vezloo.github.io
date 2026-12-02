@@ -239,6 +239,56 @@ async function loadProfile() {
 
 function updateAuthButtons() {
   const actions = $('.top-actions');
+  const mobileMenu = $('#mobileMenu');
+
+  if (currentUser) {
+    if (actions) {
+      actions.innerHTML = `
+        <button class="btn ghost" data-action="profile">My profile</button>
+        <button class="btn primary" data-action="logout">Log out</button>
+      `;
+    }
+
+    if (mobileMenu) {
+      const login = mobileMenu.querySelector('[data-action="login"]');
+      const signup = mobileMenu.querySelector('[data-action="signup"]');
+
+      if (login) {
+        login.textContent = 'My Profile';
+        login.dataset.action = 'profile';
+      }
+
+      if (signup) {
+        signup.textContent = 'Log Out';
+        signup.dataset.action = 'logout';
+      }
+    }
+
+  } else {
+    if (actions) {
+      actions.innerHTML = `
+        <button class="btn ghost" data-action="login">Log in</button>
+        <button class="btn primary" data-action="signup">Join VEZLOO</button>
+      `;
+    }
+
+    if (mobileMenu) {
+      const profile = mobileMenu.querySelector('[data-action="profile"]');
+      const logout = mobileMenu.querySelector('[data-action="logout"]');
+
+      if (profile) {
+        profile.textContent = 'Log in';
+        profile.dataset.action = 'login';
+      }
+
+      if (logout) {
+        logout.textContent = 'Create account';
+        logout.dataset.action = 'signup';
+      }
+    }
+  }
+}
+  const actions = $('.top-actions');
   if (!actions) return;
 
   if (currentUser) {
