@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="VEZLOO infinity V mark">
+  <rect width="120" height="120" rx="30" fill="#17352e"/>
+  <path d="M20 25 L54 91 L91 25" fill="none" stroke="#c7ddd0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 79 C62 99 83 99 98 81 C110 67 109 49 97 42 C86 35 73 43 67 54" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <path d="M67 54 C61 63 56 72 48 79" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="97" cy="42" r="6" fill="#c7ddd0"/>
+</svg>
