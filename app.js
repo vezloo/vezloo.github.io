@@ -429,27 +429,31 @@ function initialise() {
   updateFee();
   renderTasks();
 
-  // Restore an existing login session.
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-  currentUser = session?.user || null;
+    // Restore an existing login session.
+  supabaseClient.auth.getSession().then(async ({data, error}) => {
+    if (error) {
+      console.error(error);
+      return;
+    }
 
-  if (currentUser) {
+    currentUser = data.session?.user || null;
+
+    if (currentUser) {
+      await loadProfile();
+    }
+
     updateAuthButtons();
-    loadProfile();
-  } else {
-    currentProfile = null;
-    updateAuthButtons();
-  }
-});
+  });
 
   // Keep the page updated when login state changes.
-  supabaseClient.auth.onAuthStateChange((_event,session) => {
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
 
     if (!currentUser) {
       currentProfile = null;
-      updateAuthButtons();
     }
+
+    updateAuthButtons();
   });
 }
 
