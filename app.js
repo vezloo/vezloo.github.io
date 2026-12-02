@@ -313,8 +313,8 @@ function updateLocationFields() {
   $('#pinInput').required = !isRemote;
 }
 
-// TASK PREVIEW ONLY
-function submitTask(event) {
+// LIVE TASK SUBMISSION
+async function submitTask(event) {
   event.preventDefault();
 
   if (!currentUser) {
@@ -323,7 +323,49 @@ function submitTask(event) {
     return;
   }
 
-  toast('Live task posting is not connected yet. This form remains a preview.');
+  const form = event.currentTarget;
+  const button = form.querySelector('[type="submit"]');
+  const data = new FormData(form);
+  const isRemote = data.get('type') === 'Remote';
+
+  const task = {
+    customer_id: currentUser.id,
+    title: String(data.get('title')).trim(),
+    description: String(data.get('description')).trim(),
+    category: String(data.get('category')),
+    task_type: isRemote ? 'remote' : 'local',
+    city: isRemote ? null : String(data.get('city')).trim(),
+    pincode: isRemote ? null : String(data.get('pin')).trim(),
+    payment_per_worker: Number(data.get('pay')),
+    workers_needed: Number(data.get('workers')),
+    deadline: data.get('deadline'),
+    status: 'pending_review',
+    admin_approved: false
+  };
+
+  button.disabled = true;
+  button.textContent = 'Submitting...';
+
+  try {
+    const { error } = await supabaseClient
+      .from('tasks')
+      .insert(task);
+
+    if (error) throw error;
+
+    form.reset();
+    updateFee();
+    updateLocationFields();
+
+    toast('Task submitted successfully. It is awaiting admin approval.');
+
+  } catch (error) {
+    console.error('Task submission error:', error);
+    toast(error.message || 'Task submission failed.');
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Preview my task <span>→</span>';
+  }
 }
 
 function initialise() {
