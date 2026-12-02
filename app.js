@@ -430,19 +430,17 @@ function initialise() {
   renderTasks();
 
   // Restore an existing login session.
-  supabaseClient.auth.getSession().then(async ({data,error}) => {
-    if (error) {
-      console.error(error);
-      return;
-    }
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+  currentUser = session?.user || null;
 
-    currentUser = data.session?.user || null;
-
-    if (currentUser) {
-      await loadProfile();
-      updateAuthButtons();
-    }
-  });
+  if (currentUser) {
+    updateAuthButtons();
+    loadProfile();
+  } else {
+    currentProfile = null;
+    updateAuthButtons();
+  }
+});
 
   // Keep the page updated when login state changes.
   supabaseClient.auth.onAuthStateChange((_event,session) => {
