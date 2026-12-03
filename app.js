@@ -516,7 +516,10 @@ async function loadTasks() {
 
     if (requestNumber !== taskRequestNumber) return;
 
-    allTasks = (data || []).map(normaliseTask);
+ allTasks = (data || []).map(row => ({
+  ...normaliseTask(row),
+  customer_id: row.customer_id
+}));
 
     renderTasks();
 
