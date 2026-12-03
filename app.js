@@ -882,8 +882,8 @@ async function submitTask(event) {
       payment_per_worker: pay,
       workers_needed: workers,
       deadline: deadlineDate.toISOString(),
-      status: 'pending_review',
-      admin_approved: false
+      status: 'open',
+admin_approved: true
     };
 
     const { error } = await supabaseClient
@@ -898,7 +898,7 @@ async function submitTask(event) {
     updateFee();
 
     showToast(
-      'Task submitted for admin review. It will appear after approval.'
+      'Your task is now live on VEZLOO!'
     );
 
   } catch (error) {
