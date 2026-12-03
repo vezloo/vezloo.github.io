@@ -905,10 +905,9 @@ async function submitTask(event) {
     console.error('Task submission error:', error);
 
     showToast(
-      error.message ||
-      'Task could not be submitted. 
-Please try again.'
-    );
+  error.message ||
+  'Task could not be submitted. Please try again.'
+);
 
   } finally {
     setButtonLoading(button, false, originalText);
