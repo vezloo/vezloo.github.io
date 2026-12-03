@@ -1,25 +1,26 @@
+
 'use strict';
 
 /* =========================================================
-   VEZLOO — FRONTEND APPLICATION
-   Features:
+   VEZLOO — APPLICATION
+   Working features:
    - Supabase authentication
-   - Private user profiles
+   - Private profile loading
    - Approved live task feed
    - Search, filters and sorting
    - Task details
    - Task submission for admin review
-   - Customer fee calculation (4%)
+   - 4% customer fee calculation per worker
 
    Not yet implemented:
    - Admin dashboard
    - Worker applications and selection
    - Razorpay payments and payouts
    - Messaging and masked calls
-   - Task proof and completion approval
+   - Work proof and completion approval
 ========================================================= */
 
-/* 1. CONFIGURATION */
+/* 1. SUPABASE CONFIGURATION */
 
 const SUPABASE_URL =
   'https://mucncwkpxqxykpzvxfjf.supabase.co';
@@ -34,15 +35,9 @@ let allTasks = [];
 let toastTimer = null;
 let taskRequestNumber = 0;
 
-/* 2. HELPERS */
-
 const $ = selector => document.querySelector(selector);
 
-const money = value =>
-  '₹' + Number(value || 0).toLocaleString('en-IN', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  });
+/* 2. SAFE HELPERS */
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -54,8 +49,16 @@ function escapeHtml(value) {
   }[char]));
 }
 
+function money(value) {
+  return '₹' + Number(value || 0).toLocaleString('en-IN', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+}
+
 function showToast(message) {
   const element = $('#toast');
+
   if (!element) {
     console.log(message);
     return;
@@ -69,22 +72,6 @@ function showToast(message) {
   toastTimer = setTimeout(() => {
     element.classList.remove('show');
   }, 4000);
-}
-
-function formatDate(value) {
-  if (!value) return 'Not specified';
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return 'Not specified';
-  }
-
-  return date.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
 }
 
 function setButtonLoading(button, loading, originalText) {
@@ -111,14 +98,30 @@ function getTaskLocation(task) {
   return city + pin;
 }
 
-/* 3. TOAST AND MODAL */
+function formatDate(value) {
+  if (!value) return 'Not specified';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Not specified';
+  }
+
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
+/* 3. MODALS */
 
 function openModal(content) {
   const modalContent = $('#modalContent');
   const backdrop = $('#modalBackdrop');
 
   if (!modalContent || !backdrop) {
-    showToast('The website modal could not be opened.');
+    showToast('Unable to open this window.');
     return;
   }
 
@@ -130,7 +133,10 @@ function openModal(content) {
 
 function closeModal() {
   const backdrop = $('#modalBackdrop');
-  if (backdrop) backdrop.hidden = true;
+
+  if (backdrop) {
+    backdrop.hidden = true;
+  }
 }
 
 /* 4. AUTHENTICATION BUTTONS */
@@ -160,27 +166,21 @@ function updateAuthButtons() {
   }
 
   if (mobileMenu) {
-    const first = mobileMenu.querySelector(
-      '[data-auth-menu="first"]'
-    );
+    const buttons = mobileMenu.querySelectorAll('button');
 
-    const second = mobileMenu.querySelector(
-      '[data-auth-menu="second"]'
-    );
-
-    if (first) {
-      first.dataset.action = currentUser ? 'profile' : 'login';
-      first.textContent = currentUser ? 'My Profile' : 'Log in';
+    if (buttons[0]) {
+      buttons[0].dataset.action = currentUser ? 'profile' : 'login';
+      buttons[0].textContent = currentUser ? 'My Profile' : 'Log in';
     }
 
-    if (second) {
-      second.dataset.action = currentUser ? 'logout' : 'signup';
-      second.textContent = currentUser ? 'Log Out' : 'Create account';
+    if (buttons[1]) {
+      buttons[1].dataset.action = currentUser ? 'logout' : 'signup';
+      buttons[1].textContent = currentUser ? 'Log Out' : 'Create account';
     }
   }
 }
 
-/* 5. LOAD PRIVATE PROFILE */
+/* 5. PROFILE */
 
 async function loadProfile() {
   if (!currentUser || !supabaseClient) {
@@ -195,16 +195,15 @@ async function loadProfile() {
     .maybeSingle();
 
   if (error) {
-    console.error('Profile error:', error);
+    console.error('Profile loading error:', error);
     currentProfile = null;
     return null;
   }
 
   currentProfile = data || null;
+
   return currentProfile;
 }
-
-/* 6. PROFILE WINDOW */
 
 async function showProfile() {
   if (!currentUser) {
@@ -243,7 +242,11 @@ async function showProfile() {
     </p>
 
     <p><b>Occupation:</b>
-      ${escapeHtml(profile.occupation || metadata.occupation || 'Not provided')}
+      ${escapeHtml(
+        profile.occupation ||
+        metadata.occupation ||
+        'Not provided'
+      )}
     </p>
 
     <p><b>City:</b>
@@ -262,11 +265,11 @@ async function showProfile() {
   $('#profileLogout')?.addEventListener('click', signOut);
 }
 
-/* 7. LOGIN AND SIGNUP */
+/* 6. LOGIN AND SIGNUP */
 
 function openAuth(mode = 'login') {
   if (!supabaseClient) {
-    showToast('Connection is not ready. Please refresh the page.');
+    showToast('Connection is not ready. Refresh the page and try again.');
     return;
   }
 
@@ -351,6 +354,7 @@ function openAuth(mode = 'login') {
 
     <p class="form-foot">
       Your mobile number is stored in your private account profile.
+      It is not shown on public task listings.
     </p>
 
     <button class="text-link" id="switchAuth" type="button">
@@ -405,18 +409,15 @@ function openAuth(mode = 'login') {
 
         if (error) throw error;
 
+        closeModal();
+
         if (data.session && data.user) {
           currentUser = data.user;
-
           await loadProfile();
-
           updateAuthButtons();
-          closeModal();
 
           showToast('Your VEZLOO account has been created.');
         } else {
-          closeModal();
-
           showToast(
             'Registration submitted. Check your email to confirm your account.'
           );
@@ -451,7 +452,7 @@ function openAuth(mode = 'login') {
   });
 }
 
-/* 8. LOGOUT */
+/* 7. LOGOUT */
 
 async function signOut() {
   if (!supabaseClient) return;
@@ -472,7 +473,7 @@ async function signOut() {
   showToast('You have logged out.');
 }
 
-/* 9. TASK DATA */
+/* 8. TASK DATA */
 
 function normaliseTask(task) {
   return {
@@ -490,7 +491,7 @@ function normaliseTask(task) {
   };
 }
 
-/* 10. LOAD APPROVED TASKS */
+/* 9. LOAD APPROVED TASKS */
 
 async function loadTasks() {
   if (!supabaseClient) return;
@@ -528,7 +529,9 @@ async function loadTasks() {
 
     const showMore = $('#showMore');
 
-    if (showMore) showMore.hidden = true;
+    if (showMore) {
+      showMore.hidden = true;
+    }
 
     const description = $('#tasks .section-head .muted');
 
@@ -546,17 +549,20 @@ async function loadTasks() {
           We could not load tasks right now.
           Please refresh the page and try again.
           <br><br>
-          <small>${escapeHtml(error.message || 'Database request failed.')}</small>
+          <small>${escapeHtml(
+            error.message || 'Database request failed.'
+          )}</small>
         </div>
       `;
     }
   }
 }
 
-/* 11. SEARCH, FILTER AND SORT */
+/* 10. TASK SEARCH AND FILTERS */
 
 function renderTasks() {
   const grid = $('#taskGrid');
+
   if (!grid) return;
 
   const query = ($('#searchInput')?.value || '')
@@ -655,7 +661,7 @@ function renderTasks() {
   `).join('');
 }
 
-/* 12. TASK DETAILS */
+/* 11. TASK DETAILS */
 
 function showTask(taskId) {
   const task = allTasks.find(
@@ -716,22 +722,26 @@ function showTask(taskId) {
   $('#taskCloseButton')?.addEventListener('click', closeModal);
 }
 
-/* 13. CUSTOMER FEE CALCULATOR */
+/* 12. CUSTOMER FEE CALCULATOR
+   HTML labels these amounts per worker.
+   Customer fee = 4% of one worker's task price.
+*/
 
 function updateFee() {
   const form = $('#postForm');
+
   if (!form) return;
 
-  const pay = Number(form.elements.namedItem('pay')?.value) || 0;
-  const workers =
-    Number(form.elements.namedItem('workers')?.value) || 1;
+  const pay = Math.max(
+    0,
+    Number(form.elements.namedItem('pay')?.value) || 0
+  );
 
-  const base = Math.max(0, pay) * Math.max(1, workers);
-  const fee = base * 0.04;
-  const total = base + fee;
+  const fee = pay * 0.04;
+  const total = pay + fee;
 
   if ($('#baseDisplay')) {
-    $('#baseDisplay').textContent = money(base);
+    $('#baseDisplay').textContent = money(pay);
   }
 
   if ($('#feeDisplay')) {
@@ -743,10 +753,11 @@ function updateFee() {
   }
 }
 
-/* 14. LOCAL AND REMOTE FIELDS */
+/* 13. LOCAL AND REMOTE FIELDS */
 
 function updateLocationFields() {
   const typeInput = $('#postType');
+
   if (!typeInput) return;
 
   const isRemote =
@@ -757,8 +768,13 @@ function updateLocationFields() {
   const cityInput = $('#cityInput');
   const pinInput = $('#pinInput');
 
-  if (cityField) cityField.style.display = isRemote ? 'none' : '';
-  if (pinField) pinField.style.display = isRemote ? 'none' : '';
+  if (cityField) {
+    cityField.style.display = isRemote ? 'none' : '';
+  }
+
+  if (pinField) {
+    pinField.style.display = isRemote ? 'none' : '';
+  }
 
   if (cityInput) {
     cityInput.required = !isRemote;
@@ -773,7 +789,7 @@ function updateLocationFields() {
   }
 }
 
-/* 15. SUBMIT TASK FOR ADMIN REVIEW */
+/* 14. TASK FORM SUBMISSION */
 
 async function submitTask(event) {
   event.preventDefault();
@@ -837,13 +853,9 @@ async function submitTask(event) {
     return;
   }
 
-  let deadlineDate;
-
-  if (/^\d{4}-\d{2}-\d{2}$/.test(deadlineValue)) {
-    deadlineDate = new Date(`${deadlineValue}T23:59:59`);
-  } else {
-    deadlineDate = new Date(deadlineValue);
-  }
+  const deadlineDate = /^\d{4}-\d{2}-\d{2}$/.test(deadlineValue)
+    ? new Date(`${deadlineValue}T23:59:59`)
+    : new Date(deadlineValue);
 
   if (
     Number.isNaN(deadlineDate.getTime()) ||
@@ -853,7 +865,7 @@ async function submitTask(event) {
     return;
   }
 
-  const originalText = button?.textContent || 'Submit task';
+  const originalText = button?.textContent || 'Submit for review';
 
   setButtonLoading(button, true, originalText);
 
@@ -886,11 +898,12 @@ async function submitTask(event) {
     updateFee();
 
     showToast(
-      'Task submitted successfully. It will appear after admin approval.'
+      'Task submitted for admin review. It will appear after approval.'
     );
 
-    const postSection = $('#post');
+  } catch (error) {
+    console.error('Task submission error:', error);
 
-    if (postSection) {
-      postSection.scrollIntoView({
-        behavior:
+    showToast(
+      error.message ||
+      'Task could not be submitted. Please t
