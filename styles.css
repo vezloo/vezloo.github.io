@@ -44,3 +44,11 @@
     white-space: nowrap;
   }
 }
+@media (max-width: 620px) {
+  .brand > img {
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px;
+    object-fit: contain;
+  }
+}
