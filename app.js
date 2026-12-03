@@ -1,38 +1,48 @@
-
 'use strict';
 
 /* =========================================================
-   VEZLOO — APPLICATION
-   Supabase authentication, private profiles, live task feed,
-   task submission, search, filters and fee calculation.
+   VEZLOO — FRONTEND APPLICATION
+   Features:
+   - Supabase authentication
+   - Private user profiles
+   - Approved live task feed
+   - Search, filters and sorting
+   - Task details
+   - Task submission for admin review
+   - Customer fee calculation (4%)
 
-   Not included: payments, admin approval interface,
-   worker applications, messaging, calls or payouts.
-   Those require secure backend implementation.
+   Not yet implemented:
+   - Admin dashboard
+   - Worker applications and selection
+   - Razorpay payments and payouts
+   - Messaging and masked calls
+   - Task proof and completion approval
 ========================================================= */
 
-/* 1. SUPABASE CONFIGURATION */
+/* 1. CONFIGURATION */
 
-const SUPABASE_URL = 'https://mucncwkpxqxykpzvxfjf.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_qTjmmzWx-wmM9fAOWHkXfQ_zdBvdn7E';
+const SUPABASE_URL =
+  'https://mucncwkpxqxykpzvxfjf.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_qTjmmzWx-wmM9fAOWHkXfQ_zdBvdn7E';
 
 let supabaseClient = null;
 let currentUser = null;
 let currentProfile = null;
 let allTasks = [];
 let toastTimer = null;
-let authListenerRegistered = false;
 let taskRequestNumber = 0;
 
+/* 2. HELPERS */
+
 const $ = selector => document.querySelector(selector);
-const $$ = selector => [...document.querySelectorAll(selector)];
 
 const money = value =>
   '₹' + Number(value || 0).toLocaleString('en-IN', {
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2
   });
-
-/* 2. SAFE HELPERS */
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -46,37 +56,42 @@ function escapeHtml(value) {
 
 function showToast(message) {
   const element = $('#toast');
-  if (!element) return;
+  if (!element) {
+    console.log(message);
+    return;
+  }
 
   element.textContent = message;
   element.classList.add('show');
 
   clearTimeout(toastTimer);
+
   toastTimer = setTimeout(() => {
     element.classList.remove('show');
   }, 4000);
 }
 
-function localDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-}
-
 function formatDate(value) {
   if (!value) return 'Not specified';
 
-  const date = new Date(value + (String(value).length === 10 ? 'T00:00:00' : ''));
+  const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return 'Not specified';
+  if (Number.isNaN(date.getTime())) {
+    return 'Not specified';
+  }
 
   return date.toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
   });
+}
+
+function setButtonLoading(button, loading, originalText) {
+  if (!button) return;
+
+  button.disabled = loading;
+  button.textContent = loading ? 'Please wait...' : originalText;
 }
 
 function getTaskType(task) {
@@ -96,26 +111,21 @@ function getTaskLocation(task) {
   return city + pin;
 }
 
-function setButtonLoading(button, loading, originalText) {
-  if (!button) return;
-
-  button.disabled = loading;
-  button.textContent = loading ? 'Please wait...' : originalText;
-}
-
-/* 3. NOTIFICATIONS AND MODALS */
+/* 3. TOAST AND MODAL */
 
 function openModal(content) {
   const modalContent = $('#modalContent');
   const backdrop = $('#modalBackdrop');
 
-  if (!modalContent || !backdrop) return;
+  if (!modalContent || !backdrop) {
+    showToast('The website modal could not be opened.');
+    return;
+  }
 
   modalContent.innerHTML = content;
   backdrop.hidden = false;
 
-  const closeButton = $('#modalClose');
-  if (closeButton) closeButton.focus();
+  $('#modalClose')?.focus();
 }
 
 function closeModal() {
@@ -123,49 +133,23 @@ function closeModal() {
   if (backdrop) backdrop.hidden = true;
 }
 
-/* 4. AUTHENTICATION UI */
+/* 4. AUTHENTICATION BUTTONS */
 
 function updateAuthButtons() {
   const actions = $('.top-actions');
   const mobileMenu = $('#mobileMenu');
 
-  if (currentUser) {
-    if (actions) {
-      actions.innerHTML = `
+  if (actions) {
+    actions.innerHTML = currentUser
+      ? `
         <button class="btn ghost" data-action="profile" type="button">
           My profile
         </button>
         <button class="btn primary" data-action="logout" type="button">
           Log out
         </button>
-      `;
-    }
-
-    if (mobileMenu) {
-      const firstButton = mobileMenu.querySelector('button[data-auth-menu="first"]')
-        || mobileMenu.querySelector('button[data-action="login"]')
-        || mobileMenu.querySelector('button[data-action="profile"]');
-
-      const secondButton = mobileMenu.querySelector('button[data-auth-menu="second"]')
-        || mobileMenu.querySelector('button[data-action="signup"]')
-        || mobileMenu.querySelector('button[data-action="logout"]');
-
-      if (firstButton) {
-        firstButton.dataset.authMenu = 'first';
-        firstButton.dataset.action = 'profile';
-        firstButton.textContent = 'My Profile';
-      }
-
-      if (secondButton) {
-        secondButton.dataset.authMenu = 'second';
-        secondButton.dataset.action = 'logout';
-        secondButton.textContent = 'Log Out';
-      }
-    }
-
-  } else {
-    if (actions) {
-      actions.innerHTML = `
+      `
+      : `
         <button class="btn ghost" data-action="login" type="button">
           Log in
         </button>
@@ -173,33 +157,30 @@ function updateAuthButtons() {
           Join VEZLOO
         </button>
       `;
+  }
+
+  if (mobileMenu) {
+    const first = mobileMenu.querySelector(
+      '[data-auth-menu="first"]'
+    );
+
+    const second = mobileMenu.querySelector(
+      '[data-auth-menu="second"]'
+    );
+
+    if (first) {
+      first.dataset.action = currentUser ? 'profile' : 'login';
+      first.textContent = currentUser ? 'My Profile' : 'Log in';
     }
 
-    if (mobileMenu) {
-      const firstButton = mobileMenu.querySelector('button[data-auth-menu="first"]')
-        || mobileMenu.querySelector('button[data-action="profile"]')
-        || mobileMenu.querySelector('button[data-action="login"]');
-
-      const secondButton = mobileMenu.querySelector('button[data-auth-menu="second"]')
-        || mobileMenu.querySelector('button[data-action="logout"]')
-        || mobileMenu.querySelector('button[data-action="signup"]');
-
-      if (firstButton) {
-        firstButton.dataset.authMenu = 'first';
-        firstButton.dataset.action = 'login';
-        firstButton.textContent = 'Log in';
-      }
-
-      if (secondButton) {
-        secondButton.dataset.authMenu = 'second';
-        secondButton.dataset.action = 'signup';
-        secondButton.textContent = 'Create account';
-      }
+    if (second) {
+      second.dataset.action = currentUser ? 'logout' : 'signup';
+      second.textContent = currentUser ? 'Log Out' : 'Create account';
     }
   }
 }
 
-/* 5. PROFILE LOADING */
+/* 5. LOAD PRIVATE PROFILE */
 
 async function loadProfile() {
   if (!currentUser || !supabaseClient) {
@@ -214,7 +195,7 @@ async function loadProfile() {
     .maybeSingle();
 
   if (error) {
-    console.error('Profile loading error:', error);
+    console.error('Profile error:', error);
     currentProfile = null;
     return null;
   }
@@ -242,7 +223,11 @@ async function showProfile() {
     <p class="eyebrow">PRIVATE VEZLOO PROFILE</p>
 
     <h2 id="modalTitle">
-      ${escapeHtml(profile.full_name || metadata.full_name || 'VEZLOO user')}
+      ${escapeHtml(
+        profile.full_name ||
+        metadata.full_name ||
+        'VEZLOO user'
+      )}
     </h2>
 
     <p><b>Email:</b>
@@ -250,7 +235,11 @@ async function showProfile() {
     </p>
 
     <p><b>Mobile:</b>
-      ${escapeHtml(profile.mobile_number || metadata.mobile_number || 'Not provided')}
+      ${escapeHtml(
+        profile.mobile_number ||
+        metadata.mobile_number ||
+        'Not provided'
+      )}
     </p>
 
     <p><b>Occupation:</b>
@@ -262,7 +251,7 @@ async function showProfile() {
     </p>
 
     <p class="form-foot">
-      Your private profile details are not displayed in public task listings.
+      Your private profile details are not shown in public task listings.
     </p>
 
     <button class="btn primary" id="profileLogout" type="button">
@@ -270,18 +259,14 @@ async function showProfile() {
     </button>
   `);
 
-  const logoutButton = $('#profileLogout');
-
-  if (logoutButton) {
-    logoutButton.addEventListener('click', signOut);
-  }
+  $('#profileLogout')?.addEventListener('click', signOut);
 }
 
-/* 7. LOGIN AND REGISTRATION */
+/* 7. LOGIN AND SIGNUP */
 
 function openAuth(mode = 'login') {
   if (!supabaseClient) {
-    showToast('Connection is not ready. Refresh the page and try again.');
+    showToast('Connection is not ready. Please refresh the page.');
     return;
   }
 
@@ -300,9 +285,7 @@ function openAuth(mode = 'login') {
     </h2>
 
     <p>
-      ${signup
-        ? 'One account can be used as both a customer and a worker.'
-        : 'Log in to access your VEZLOO account.'}
+      One account can be used as both a customer and a worker.
     </p>
 
     <form id="authForm">
@@ -368,7 +351,6 @@ function openAuth(mode = 'login') {
 
     <p class="form-foot">
       Your mobile number is stored in your private account profile.
-      It is not shown on public task listings.
     </p>
 
     <button class="text-link" id="switchAuth" type="button">
@@ -379,13 +361,10 @@ function openAuth(mode = 'login') {
   `);
 
   const formElement = $('#authForm');
-  const switchButton = $('#switchAuth');
 
-  if (switchButton) {
-    switchButton.addEventListener('click', () => {
-      openAuth(signup ? 'login' : 'signup');
-    });
-  }
+  $('#switchAuth')?.addEventListener('click', () => {
+    openAuth(signup ? 'login' : 'signup');
+  });
 
   if (!formElement) return;
 
@@ -401,7 +380,9 @@ function openAuth(mode = 'login') {
 
     const password = String(form.get('password') || '');
 
-    setButtonLoading(button, true, signup ? 'Create account' : 'Log in');
+    const originalText = signup ? 'Create account' : 'Log in';
+
+    setButtonLoading(button, true, originalText);
 
     try {
       if (signup) {
@@ -424,16 +405,20 @@ function openAuth(mode = 'login') {
 
         if (error) throw error;
 
-        closeModal();
-
-        if (data.session) {
+        if (data.session && data.user) {
           currentUser = data.user;
+
           await loadProfile();
+
           updateAuthButtons();
+          closeModal();
+
           showToast('Your VEZLOO account has been created.');
         } else {
+          closeModal();
+
           showToast(
-            'Registration submitted. Check your email and confirm your account before logging in.'
+            'Registration submitted. Check your email to confirm your account.'
           );
         }
 
@@ -447,10 +432,12 @@ function openAuth(mode = 'login') {
         if (error) throw error;
 
         currentUser = data.user;
+
         await loadProfile();
 
-        closeModal();
         updateAuthButtons();
+        closeModal();
+
         showToast('Welcome back to VEZLOO.');
       }
 
@@ -459,11 +446,7 @@ function openAuth(mode = 'login') {
 
       showToast(error.message || 'Authentication failed.');
 
-      setButtonLoading(
-        button,
-        false,
-        signup ? 'Create account' : 'Log in'
-      );
+      setButtonLoading(button, false, originalText);
     }
   });
 }
@@ -476,7 +459,7 @@ async function signOut() {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
-    showToast(error.message);
+    showToast(error.message || 'Logout failed.');
     return;
   }
 
@@ -507,7 +490,7 @@ function normaliseTask(task) {
   };
 }
 
-/* 10. LOAD APPROVED TASKS FROM SUPABASE */
+/* 10. LOAD APPROVED TASKS */
 
 async function loadTasks() {
   if (!supabaseClient) return;
@@ -516,7 +499,8 @@ async function loadTasks() {
   const grid = $('#taskGrid');
 
   if (grid) {
-    grid.innerHTML = '<div class="empty">Loading available tasks...</div>';
+    grid.innerHTML =
+      '<div class="empty">Loading available tasks...</div>';
   }
 
   try {
@@ -536,15 +520,18 @@ async function loadTasks() {
     renderTasks();
 
     const note = $('.demo-note');
+
     if (note) {
       note.textContent =
         'Only approved and available VEZLOO tasks are shown here.';
     }
 
     const showMore = $('#showMore');
+
     if (showMore) showMore.hidden = true;
 
     const description = $('#tasks .section-head .muted');
+
     if (description) {
       description.textContent =
         'Browse available tasks posted by customers on VEZLOO.';
@@ -566,7 +553,7 @@ async function loadTasks() {
   }
 }
 
-/* 11. TASK SEARCH AND FILTERS */
+/* 11. SEARCH, FILTER AND SORT */
 
 function renderTasks() {
   const grid = $('#taskGrid');
@@ -581,7 +568,8 @@ function renderTasks() {
   const sort = $('#sortFilter')?.value || 'newest';
 
   let tasks = allTasks.filter(task => {
-    const matchesType = type === 'all' || task.type === type;
+    const matchesType =
+      type === 'all' || task.type === type;
 
     const matchesCategory =
       category === 'all' || task.category === category;
@@ -595,7 +583,8 @@ function renderTasks() {
       task.type
     ].join(' ').toLowerCase();
 
-    const matchesQuery = !query || searchableText.includes(query);
+    const matchesQuery =
+      !query || searchableText.includes(query);
 
     return matchesType && matchesCategory && matchesQuery;
   });
@@ -716,7 +705,6 @@ function showTask(taskId) {
     </h2>
 
     <p>
-      This task is listed as available.
       Worker applications and task acceptance are not enabled yet.
     </p>
 
@@ -725,27 +713,25 @@ function showTask(taskId) {
     </button>
   `);
 
-  const closeButton = $('#taskCloseButton');
-
-  if (closeButton) {
-    closeButton.addEventListener('click', closeModal);
-  }
+  $('#taskCloseButton')?.addEventListener('click', closeModal);
 }
 
-/* 13. TASK FEE CALCULATOR */
+/* 13. CUSTOMER FEE CALCULATOR */
 
 function updateFee() {
   const form = $('#postForm');
   if (!form) return;
 
-  const payInput = form.elements.namedItem('pay');
-  const amount = Math.max(0, Number(payInput?.value) || 0);
+  const pay = Number(form.elements.namedItem('pay')?.value) || 0;
+  const workers =
+    Number(form.elements.namedItem('workers')?.value) || 1;
 
-  const fee = amount * 0.04;
-  const total = amount + fee;
+  const base = Math.max(0, pay) * Math.max(1, workers);
+  const fee = base * 0.04;
+  const total = base + fee;
 
   if ($('#baseDisplay')) {
-    $('#baseDisplay').textContent = money(amount);
+    $('#baseDisplay').textContent = money(base);
   }
 
   if ($('#feeDisplay')) {
@@ -763,28 +749,31 @@ function updateLocationFields() {
   const typeInput = $('#postType');
   if (!typeInput) return;
 
-  const isRemote = typeInput.value === 'Remote';
+  const isRemote =
+    String(typeInput.value).toLowerCase() === 'remote';
 
   const cityField = $('#cityField');
   const pinField = $('#pinField');
   const cityInput = $('#cityInput');
   const pinInput = $('#pinInput');
 
-  if (cityField) cityField.style.display = isRemote ? 'none' : 'flex';
-  if (pinField) pinField.style.display = isRemote ? 'none' : 'flex';
+  if (cityField) cityField.style.display = isRemote ? 'none' : '';
+  if (pinField) pinField.style.display = isRemote ? 'none' : '';
 
   if (cityInput) {
     cityInput.required = !isRemote;
+
     if (isRemote) cityInput.value = '';
   }
 
   if (pinInput) {
     pinInput.required = !isRemote;
+
     if (isRemote) pinInput.value = '';
   }
 }
 
-/* 15. TASK SUBMISSION */
+/* 15. SUBMIT TASK FOR ADMIN REVIEW */
 
 async function submitTask(event) {
   event.preventDefault();
@@ -801,16 +790,22 @@ async function submitTask(event) {
   if (!form.reportValidity()) return;
 
   const formData = new FormData(form);
-  const isRemote = formData.get('type') === 'Remote';
 
   const title = String(formData.get('title') || '').trim();
   const description = String(formData.get('description') || '').trim();
   const category = String(formData.get('category') || '').trim();
+
+  const type = String(formData.get('type') || 'Local').trim();
+  const isRemote = type.toLowerCase() === 'remote';
+
   const city = String(formData.get('city') || '').trim();
   const pin = String(formData.get('pin') || '').trim();
+
   const pay = Number(formData.get('pay'));
   const workers = Number(formData.get('workers'));
-  const deadline = String(formData.get('deadline') || '');
+
+  const deadlineValue =
+    String(formData.get('deadline') || '').trim();
 
   if (!title || !description || !category) {
     showToast('Please complete all required task details.');
@@ -827,9 +822,75 @@ async function submitTask(event) {
     return;
   }
 
+  if (!isRemote && !city) {
+    showToast('Enter the city for this local task.');
+    return;
+  }
+
   if (!isRemote && !/^[0-9]{6}$/.test(pin)) {
     showToast('Enter a valid 6-digit PIN code.');
     return;
   }
 
-  if (!deadline || deadlin
+  if (!deadlineValue) {
+    showToast('Please select a task deadline.');
+    return;
+  }
+
+  let deadlineDate;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(deadlineValue)) {
+    deadlineDate = new Date(`${deadlineValue}T23:59:59`);
+  } else {
+    deadlineDate = new Date(deadlineValue);
+  }
+
+  if (
+    Number.isNaN(deadlineDate.getTime()) ||
+    deadlineDate.getTime() <= Date.now()
+  ) {
+    showToast('The task deadline must be in the future.');
+    return;
+  }
+
+  const originalText = button?.textContent || 'Submit task';
+
+  setButtonLoading(button, true, originalText);
+
+  try {
+    const taskData = {
+      customer_id: currentUser.id,
+      title,
+      description,
+      category,
+      task_type: isRemote ? 'Remote' : 'Local',
+      city: isRemote ? null : city,
+      pincode: isRemote ? null : pin,
+      skills: [],
+      payment_per_worker: pay,
+      workers_needed: workers,
+      deadline: deadlineDate.toISOString(),
+      status: 'pending_review',
+      admin_approved: false
+    };
+
+    const { error } = await supabaseClient
+      .from('tasks')
+      .insert(taskData);
+
+    if (error) throw error;
+
+    form.reset();
+
+    updateLocationFields();
+    updateFee();
+
+    showToast(
+      'Task submitted successfully. It will appear after admin approval.'
+    );
+
+    const postSection = $('#post');
+
+    if (postSection) {
+      postSection.scrollIntoView({
+        behavior:
