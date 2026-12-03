@@ -52,3 +52,13 @@
     object-fit: contain;
   }
 }
+.mobile-tagline {
+  display: block;
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 19px;
+  letter-spacing: -0.5px;
+  color: #789b8a;
+  white-space: nowrap;
+}
