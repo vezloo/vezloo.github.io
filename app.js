@@ -840,6 +840,7 @@ async function loadTaskApplicants(taskId) {
   }
 }
 
+   /* 12. CUSTOMER FEE CALCULATOR
    HTML labels these amounts per worker.
    Customer fee = 4% of one worker's task price.
 */
