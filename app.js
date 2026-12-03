@@ -906,4 +906,190 @@ async function submitTask(event) {
 
     showToast(
       error.message ||
-      'Task could not be submitted. Please t
+      'Task could not be submitted. 
+Please try again.'
+    );
+
+  } finally {
+    setButtonLoading(button, false, originalText);
+  }
+}
+
+/* 15. UPDATE PROTOTYPE LABELS */
+
+function updatePrototypeLabels() {
+  const submitButton = $('#postForm button[type="submit"]');
+
+  if (submitButton) {
+    submitButton.textContent = 'Submit task for review';
+  }
+
+  const formFoot = $('#postForm .form-foot');
+
+  if (formFoot) {
+    formFoot.textContent =
+      'Your task will be submitted for admin review. It will not appear publicly until approved. No payment is collected at this stage.';
+  }
+
+  const showMore = $('#showMore');
+
+  if (showMore) showMore.hidden = true;
+
+  const dashboardDescription =
+    $('#dashboard .section-head .muted');
+
+  if (dashboardDescription) {
+    dashboardDescription.textContent =
+      'Your account activity dashboard will be connected after the task workflow is implemented.';
+  }
+}
+
+/* 16. CLICK EVENTS */
+
+function setupClickHandling() {
+  document.addEventListener('click', event => {
+    const actionButton = event.target.closest('[data-action]');
+
+    if (actionButton) {
+      const action = actionButton.dataset.action;
+
+      if (action === 'login') openAuth('login');
+      if (action === 'signup') openAuth('signup');
+      if (action === 'profile') showProfile();
+      if (action === 'logout') signOut();
+    }
+
+    const taskButton = event.target.closest('[data-task-id]');
+
+    if (taskButton) {
+      showTask(taskButton.dataset.taskId);
+    }
+  });
+
+  $('#modalClose')?.addEventListener('click', closeModal);
+
+  $('#modalBackdrop')?.addEventListener('click', event => {
+    if (event.target.id === 'modalBackdrop') {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeModal();
+  });
+}
+
+/* 17. MOBILE MENU */
+
+function setupMobileMenu() {
+  const toggle = $('#menuToggle');
+  const menu = $('#mobileMenu');
+
+  if (!toggle || !menu) return;
+
+  toggle.addEventListener('click', () => {
+    const isOpen = menu.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a, button')) {
+      menu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
+/* 18. PAGE EVENTS */
+
+function setupPageEvents() {
+  const form = $('#postForm');
+
+  if (form) {
+    form.addEventListener('submit', submitTask);
+
+    form.addEventListener('input', event => {
+      if (event.target.name === 'pay') updateFee();
+    });
+  }
+
+  $('#postType')?.addEventListener('change', updateLocationFields);
+  $('#searchInput')?.addEventListener('input', renderTasks);
+  $('#typeFilter')?.addEventListener('change', renderTasks);
+  $('#categoryFilter')?.addEventListener('change', renderTasks);
+  $('#sortFilter')?.addEventListener('change', renderTasks);
+
+  updateLocationFields();
+  updateFee();
+}
+
+/* 19. AUTHENTICATION SESSION */
+
+async function setupAuthentication() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  currentUser = data?.session?.user || null;
+
+  if (currentUser) await loadProfile();
+
+  updateAuthButtons();
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+
+    if (!currentUser) {
+      currentProfile = null;
+      updateAuthButtons();
+      return;
+    }
+
+    updateAuthButtons();
+
+    setTimeout(() => {
+      if (currentUser) loadProfile();
+    }, 0);
+  });
+}
+
+/* 20. INITIALIZE APPLICATION */
+
+async function initializeApp() {
+  const year = $('#year');
+
+  if (year) year.textContent = new Date().getFullYear();
+
+  setupClickHandling();
+  setupMobileMenu();
+  setupPageEvents();
+  updatePrototypeLabels();
+
+  if (!window.supabase?.createClient) {
+    showToast('Website connection library failed to load.');
+    return;
+  }
+
+  try {
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    await setupAuthentication();
+    await loadTasks();
+
+  } catch (error) {
+    console.error('VEZLOO initialization error:', error);
+    showToast('VEZLOO could not connect. Please refresh the page.');
+  }
+}
+
+/* 21. START APPLICATION */
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+  initializeApp();
+}
+
