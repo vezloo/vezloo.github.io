@@ -353,8 +353,9 @@ function openAuth(mode = 'login') {
     </form>
 
     <p class="form-foot">
-      Your mobile number is stored in your private account profile.
-      It is not shown on public task listings.
+      Your mobile number is stored privately.
+Mobile number verification is not currently available.
+Your email must be confirmed before you can use VEZLOO.
     </p>
 
     <button class="text-link" id="switchAuth" type="button">
