@@ -663,7 +663,8 @@ function renderTasks() {
 
 /* 11. TASK DETAILS */
 
-function showTask(taskId) {
+
+async function showTask(taskId) {
   const task = allTasks.find(
     item => String(item.id) === String(taskId)
   );
@@ -673,56 +674,169 @@ function showTask(taskId) {
     return;
   }
 
+  const isOwner = Boolean(
+    currentUser && task.customer_id === currentUser.id
+  );
+
   openModal(`
-    <p class="eyebrow">
-      ${escapeHtml(task.type.toUpperCase())} TASK
-    </p>
-
-    <h2 id="modalTitle">
-      ${escapeHtml(task.title)}
-    </h2>
-
+    <p class="eyebrow">${escapeHtml(task.type.toUpperCase())} TASK</p>
+    <h2 id="modalTitle">${escapeHtml(task.title)}</h2>
     <p>${escapeHtml(task.description)}</p>
 
     <p>
-      <b>Location:</b>
-      ${escapeHtml(getTaskLocation({
+      <b>Location:</b> ${escapeHtml(getTaskLocation({
         task_type: task.type.toLowerCase(),
         city: task.city,
         pincode: task.pin
-      }))}
-      <br>
-
-      <b>Category:</b>
-      ${escapeHtml(task.category)}
-      <br>
-
-      <b>Workers needed:</b>
-      ${escapeHtml(task.workers)}
-      <br>
-
-      <b>Deadline:</b>
-      ${escapeHtml(formatDate(task.deadline))}
+      }))}<br>
+      <b>Category:</b> ${escapeHtml(task.category)}<br>
+      <b>Workers needed:</b> ${escapeHtml(task.workers)}<br>
+      <b>Deadline:</b> ${escapeHtml(formatDate(task.deadline))}
     </p>
 
-    <h2>
-      ${money(task.pay)}
-      <small>per worker</small>
-    </h2>
+    <h2>${money(task.pay)} <small>per worker</small></h2>
 
-    <p>
-      Worker applications and task acceptance are not enabled yet.
-    </p>
-
-    <button class="btn primary" id="taskCloseButton" type="button">
-      Close
-    </button>
+    ${!currentUser
+      ? '<p>Log in to apply for this task.</p><button class="btn primary" id="taskLoginButton" type="button">Log in to apply</button>'
+      : isOwner
+        ? '<div id="applicantPanel"><p>Loading applicants...</p></div>'
+        : '<label>Message to customer (optional)<textarea id="applicationMessage" rows="3" maxlength="500" placeholder="Explain why you are suitable"></textarea></label><button class="btn primary full-btn" id="applyTaskButton" type="button">Apply for task</button>'}
   `);
 
-  $('#taskCloseButton')?.addEventListener('click', closeModal);
+  $('#taskLoginButton')?.addEventListener('click', () => openAuth('login'));
+
+  $('#applyTaskButton')?.addEventListener('click', () => applyToTask(task));
+
+  if (isOwner) {
+    await loadTaskApplicants(task.id);
+  }
 }
 
-/* 12. CUSTOMER FEE CALCULATOR
+async function applyToTask(task) {
+  if (!currentUser) {
+    openAuth('login');
+    return;
+  }
+
+  if (task.customer_id === currentUser.id) {
+    showToast('You cannot apply to your own task.');
+    return;
+  }
+
+  const button = $('#applyTaskButton');
+  const originalText = button?.textContent || 'Apply for task';
+
+  setButtonLoading(button, true, originalText);
+
+  try {
+    const message = String(
+      $('#applicationMessage')?.value || ''
+    ).trim();
+
+    const { error } = await supabaseClient
+      .from('task_applications')
+      .insert({
+        task_id: task.id,
+        worker_id: currentUser.id,
+        message,
+        status: 'pending'
+      });
+
+    if (error) throw error;
+
+    showToast('Your application has been sent.');
+    closeModal();
+
+  } catch (error) {
+    console.error('Application error:', error);
+
+    showToast(
+      error.code === '23505'
+        ? 'You have already applied.'
+        : (error.message || 'Application failed.')
+    );
+
+    setButtonLoading(button, false, originalText);
+  }
+}
+
+async function loadTaskApplicants(taskId) {
+  const panel = $('#applicantPanel');
+  if (!panel) return;
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'get_task_applicants',
+      { p_task_id: taskId }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      panel.innerHTML = '<p>No applications received yet.</p>';
+      return;
+    }
+
+    panel.innerHTML = '<h3>Worker applications</h3>' +
+      data.map(applicant => `
+        <article class="dash-card" style="margin:12px 0">
+          <h3>${escapeHtml(applicant.full_name || 'VEZLOO worker')}</h3>
+          <p>
+            <b>Occupation:</b> ${escapeHtml(applicant.occupation || 'Not provided')}<br>
+            <b>City:</b> ${escapeHtml(applicant.city || 'Not provided')}<br>
+            <b>Skills:</b> ${escapeHtml(
+              Array.isArray(applicant.skills)
+                ? applicant.skills.join(', ')
+                : 'Not provided'
+            )}<br>
+            <b>Message:</b> ${escapeHtml(applicant.application_message || 'No message')}<br>
+            <b>Status:</b> ${escapeHtml(applicant.application_status)}
+          </p>
+
+          ${applicant.application_status === 'pending'
+            ? `<button class="btn primary select-worker-btn"
+                data-application-id="${escapeHtml(applicant.application_id)}"
+                type="button">Select worker</button>`
+            : ''}
+        </article>
+      `).join('');
+
+    panel.querySelectorAll('.select-worker-btn').forEach(button => {
+      button.addEventListener('click', async () => {
+        const originalText = button.textContent;
+        setButtonLoading(button, true, originalText);
+
+        try {
+          const { data, error } = await supabaseClient.rpc(
+            'select_vezloo_worker',
+            {
+              p_application_id: button.dataset.applicationId
+            }
+          );
+
+          if (error) throw error;
+
+          showToast(data || 'Worker selected.');
+
+          await loadTaskApplicants(taskId);
+          await loadTasks();
+
+        } catch (error) {
+          console.error('Worker selection error:', error);
+          showToast(error.message || 'Worker selection failed.');
+          setButtonLoading(button, false, originalText);
+        }
+      });
+    });
+
+  } catch (error) {
+    console.error('Applicant loading error:', error);
+
+    panel.innerHTML =
+      `<p>Could not load applicants: ${escapeHtml(error.message || 'Database error')}</p>`;
+  }
+}
+
    HTML labels these amounts per worker.
    Customer fee = 4% of one worker's task price.
 */
