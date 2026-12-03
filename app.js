@@ -875,7 +875,7 @@ async function submitTask(event) {
       title,
       description,
       category,
-      task_type: isRemote ? 'Remote' : 'Local',
+      task_type: isRemote ? 'remote' : 'local',
       city: isRemote ? null : city,
       pincode: isRemote ? null : pin,
       skills: [],
