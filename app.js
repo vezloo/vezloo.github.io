@@ -564,6 +564,76 @@ async function loadTasks() {
 
 /* 10. TASK SEARCH AND FILTERS */
 
+async function loadDashboard() {
+  const customerBox = $('#customerActivity');
+  const workerBox = $('#workerActivity');
+  const message = $('#dashboardMessage');
+
+  if (!customerBox || !workerBox) return;
+
+  if (!currentUser) {
+    customerBox.textContent = 'Log in to view your posted tasks.';
+    workerBox.textContent = 'Log in to view your applications.';
+    if (message) message.textContent = 'Log in to view your activity.';
+    return;
+  }
+
+  customerBox.textContent = 'Loading your tasks...';
+  workerBox.textContent = 'Loading your applications...';
+
+  try {
+    const [tasksResult, applicationsResult] = await Promise.all([
+      supabaseClient
+        .from('tasks')
+        .select('id, title, status, created_at')
+        .eq('customer_id', currentUser.id)
+        .order('created_at', { ascending: false }),
+
+      supabaseClient
+        .from('task_applications')
+        .select('id, task_id, status, created_at')
+        .eq('worker_id', currentUser.id)
+        .order('created_at', { ascending: false })
+    ]);
+
+    if (tasksResult.error) throw tasksResult.error;
+    if (applicationsResult.error) throw applicationsResult.error;
+
+    const tasks = tasksResult.data || [];
+    const applications = applicationsResult.data || [];
+
+    customerBox.innerHTML = tasks.length
+      ? `<p><b>${tasks.length}</b> posted task(s)</p>` +
+        tasks.slice(0, 5).map(task => `
+          <p>
+            <b>${escapeHtml(task.title)}</b><br>
+            Status: ${escapeHtml(task.status)}
+          </p>
+        `).join('')
+      : 'You have not posted any tasks yet.';
+
+    workerBox.innerHTML = applications.length
+      ? `<p><b>${applications.length}</b> application(s)</p>` +
+        applications.slice(0, 5).map(app => `
+          <p>
+            Task ID: ${escapeHtml(app.task_id)}<br>
+            Status: ${escapeHtml(app.status)}
+          </p>
+        `).join('')
+      : 'You have not applied for any tasks yet.';
+
+    if (message) {
+      message.textContent = 'Your latest customer and worker activity.';
+    }
+
+  } catch (error) {
+    console.error('Dashboard loading error:', error);
+    customerBox.textContent = 'Could not load posted tasks.';
+    workerBox.textContent = 'Could not load applications.';
+    if (message) message.textContent = 'Some activity could not be loaded.';
+  }
+}
+
 function renderTasks() {
   const grid = $('#taskGrid');
 
