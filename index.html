@@ -84,6 +84,30 @@
   </form>
 </section>
 <section class="section dashboard-section" id="dashboard">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">YOUR WORKSPACE</p>
+      <h2>Activity at a glance.</h2>
+      <p class="muted" id="dashboardMessage">
+        Log in to view your customer and worker activity.
+      </p>
+    </div>
+  </div>
+
+  <div class="dashboard-grid" id="dashboardContent">
+    <article class="dash-card">
+      <span class="dash-label">AS A CUSTOMER</span>
+      <h3>Your posted tasks</h3>
+      <p id="customerActivity">Log in to view your tasks.</p>
+    </article>
+
+    <article class="dash-card">
+      <span class="dash-label">AS A WORKER</span>
+      <h3>Your applications</h3>
+      <p id="workerActivity">Log in to view your applications.</p>
+    </article>
+  </div>
+</section>
   <div class="section-head"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Activity at a glance.</h2><p class="muted">Example dashboard states; real account data will appear after authentication and database setup.</p></div><button class="btn light" data-action="signup">Create your account</button></div>
   <div class="dashboard-grid">
     <article class="dash-card"><span class="dash-label">AS A CUSTOMER</span><h3>Manage posted tasks</h3><p>Review applicants, track accepted work and approve completed submissions.</p><div class="status-row"><span class="status open">Open</span><span class="status assigned">Assigned</span><span class="status review">Submitted</span></div></article>
