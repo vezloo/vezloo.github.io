@@ -1244,34 +1244,6 @@ async function setupAuthentication() {
 }
 
 
-async function setupAuthentication() {
-  const { data, error } = await supabaseClient.auth.getSession();
-
-  if (error) throw error;
-
-  currentUser = data?.session?.user || null;
-
-  if (currentUser) await loadProfile();
-
-  updateAuthButtons();
-
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
-
-    if (!currentUser) {
-      currentProfile = null;
-      updateAuthButtons();
-      return;
-    }
-
-    updateAuthButtons();
-
-    setTimeout(() => {
-      if (currentUser) loadProfile();
-    }, 0);
-  });
-}
-
 /* 20. INITIALIZE APPLICATION */
 
 async function initializeApp() {
