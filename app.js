@@ -1210,8 +1210,39 @@ function setupPageEvents() {
   updateLocationFields();
   updateFee();
 }
+async function setupAuthentication() {
+  const { data, error } = await supabaseClient.auth.getSession();
 
-/* 19. AUTHENTICATION SESSION */
+  if (error) throw error;
+
+  currentUser = data?.session?.user || null;
+
+  if (currentUser) await loadProfile();
+
+  updateAuthButtons();
+  await loadDashboard();
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+
+    if (!currentUser) {
+      currentProfile = null;
+      updateAuthButtons();
+      loadDashboard();
+      return;
+    }
+
+    updateAuthButtons();
+
+    setTimeout(async () => {
+      if (currentUser) {
+        await loadProfile();
+        await loadDashboard();
+      }
+    }, 0);
+  });
+}
+
 
 async function setupAuthentication() {
   const { data, error } = await supabaseClient.auth.getSession();
