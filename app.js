@@ -1071,8 +1071,8 @@ async function submitTask(event) {
       payment_per_worker: pay,
       workers_needed: workers,
       deadline: deadlineDate.toISOString(),
-      status: 'open',
-admin_approved: true
+      status: 'draft',
+admin_approved: false
     };
 
     const { error } = await supabaseClient
