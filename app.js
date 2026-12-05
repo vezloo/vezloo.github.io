@@ -1109,8 +1109,7 @@ function updatePrototypeLabels() {
   const submitButton = $('#postForm button[type="submit"]');
 
   if (submitButton) {
-    submitButton.textContent = 'Submit task for review';
-  }
+    submitButton.textContent = 'Save task as draft';
 
   const formFoot = $('#postForm .form-foot');
 
