@@ -1115,7 +1115,7 @@ function updatePrototypeLabels() {
 
   if (formFoot) {
     formFoot.textContent =
-      'Your task will be submitted for admin review. It will not appear publicly until approved. No payment is collected at this stage.';
+      'Your task will be saved privately as a draft. It will not be visible to workers. Payment and publication are not available yet.';
   }
 
   const showMore = $('#showMore');
