@@ -1087,7 +1087,7 @@ admin_approved: false
     updateFee();
 
     showToast(
-      'Your task is now live on VEZLOO!'
+      'Your task has been saved as a private draft.'
     );
 
   } catch (error) {
