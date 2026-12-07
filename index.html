@@ -12,13 +12,13 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}.bottom-nav a,.bottom-nav button{min-width:0}.bottom-nav small{font-size:10px}.compact-footer{padding:18px 16px 90px!important;text-align:center}.compact-footer small{opacity:.7}
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}.bottom-nav a,.bottom-nav button{min-width:0}.compact-footer{padding:34px 20px 105px!important;text-align:center}.compact-footer .footer-brand{display:inline-flex;align-items:center;justify-content:center;gap:12px;text-decoration:none}.compact-footer .footer-brand img{width:54px;height:54px}.compact-footer .footer-tagline{margin:14px 0 24px;color:inherit;opacity:.78}.compact-footer .footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:0 0 24px}.compact-footer .footer-links button{border:0;background:none;color:inherit;font:inherit;padding:4px;cursor:pointer}.compact-footer small{opacity:.7}
 </style>
 </head>
 <body>
 <header class="topbar">
 <a class="brand" href="#home" aria-label="VEZLOO home"><img src="vezloo-mark.svg" alt="VEZLO"><span class="brand-word">VEZL<span class="infinity-oo" aria-label="oo">∞</span></span></a>
-<nav class="desktop-nav" aria-label="Main navigation"><a href="#tasks">Find work</a><a href="#post">Post a task</a><a href="#how">How it works</a></nav>
+<nav class="desktop-nav" aria-label="Main navigation"><a href="#tasks">Find work</a><a href="#post">Post a task</a></nav>
 <div class="top-actions"><button class="btn ghost" data-action="login" type="button">Log in</button><button class="btn primary" data-action="signup" type="button">Join VEZLOO</button></div>
 <span class="mobile-tagline">Work, your way.</span>
 </header>
@@ -33,7 +33,6 @@
 <div class="filters"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="searchInput" placeholder="Search tasks, skills or locations" aria-label="Search tasks"></label><select id="typeFilter" aria-label="Work type"><option value="all">All work types</option><option value="Local">Local</option><option value="Remote">Remote</option></select><select id="categoryFilter" aria-label="Category"><option value="all">All categories</option><option>Delivery</option><option>Cleaning</option><option>Loading &amp; Unloading</option><option>Farm Work</option><option>Event Help</option><option>Shop Help</option><option>Research</option><option>Others</option></select><select id="sortFilter" aria-label="Sort tasks"><option value="newest">Newest first</option><option value="pay-high">Highest pay</option><option value="pay-low">Lowest pay</option></select></div>
 <div class="task-grid" id="taskGrid" aria-live="polite"><div class="empty">Loading available tasks…</div></div><p class="demo-note">Only approved and available VEZLOO tasks are shown here.</p>
 </section>
-<section class="section how-section" id="how"><div class="section-head"><div><p class="eyebrow">SIMPLE BY DESIGN</p><h2>Work moves both ways.</h2></div></div><div class="how-grid"><article><span>01</span><h3>Create one account</h3><p>Use the same profile to post tasks and accept work. Switch roles whenever you need.</p></article><article><span>02</span><h3>Post or discover</h3><p>Describe the task, location, skills, deadline and payment—or search for work that suits you.</p></article><article><span>03</span><h3>Agree and complete</h3><p>Proof submission, customer approval and secure payments will be enabled after the remaining workflows are implemented and tested.</p></article></div></section>
 <section class="section post-section" id="post">
 <div class="post-intro"><p class="eyebrow">HIRE HELP WITH CONFIDENCE</p><h2>Have a task?<br><em>Put it in motion.</em></h2><p>Save a task draft with the details workers will need. Drafts are private and are not published to workers.</p></div>
 <form id="postForm" class="form-card"><h3>Task details</h3><div class="form-grid">
@@ -54,11 +53,24 @@
 
 
 </main>
-<footer class="footer compact-footer"><small>© <span id="year">2026</span> VEZLOO</small></footer>
-<div class="bottom-nav"><a href="#home">⌂<small>Home</small></a><a href="#tasks">⌕<small>Tasks</small></a><a href="#post" class="post-nav">＋<small>Post</small></a><a href="#dashboard">▤<small>Activity</small></a><button data-action="profile" type="button">○<small>Profile</small></button><button data-action="more-menu" type="button" aria-label="More options">⋮<small>More</small></button></div>
+<footer class="footer compact-footer">
+  <a class="brand footer-brand" href="#home" aria-label="VEZLOO home">
+    <img src="vezloo-mark.svg" alt="VEZLOO">
+    <span class="brand-word">VEZL<span class="infinity-oo" aria-label="oo">∞</span></span>
+  </a>
+  <p class="footer-tagline">Work, your way.</p>
+  <nav class="footer-links" aria-label="Legal and support">
+    <button type="button" data-legal="terms">Terms</button>
+    <button type="button" data-legal="privacy">Privacy</button>
+    <button type="button" data-legal="refund">Refund policy</button>
+    <button type="button" data-legal="contact">Contact</button>
+  </nav>
+  <small>© <span id="year">2026</span> VEZLOO</small>
+</footer>
+<div class="bottom-nav"><a href="#home">⌂<small>Home</small></a><a href="#tasks">⌕<small>Tasks</small></a><a href="#post" class="post-nav">＋<small>Post</small></a><a href="#dashboard">▤<small>Activity</small></a><button data-action="profile" type="button">○<small>Profile</small></button></div>
 <div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close" type="button">×</button><div id="modalContent"></div></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=5" defer></script>
+<script src="app.js?v=6" defer></script>
 </body>
 </html>
