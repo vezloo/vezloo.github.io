@@ -73,3 +73,7 @@
 .brand img.brand-wordmark{display:block;width:248px;height:auto;max-width:48vw;object-fit:contain;flex:0 1 auto}
 .compact-footer .footer-brand img.brand-wordmark{width:218px;height:auto;max-width:62vw}
 @media(max-width:620px){ .brand img.brand-wordmark{width:184px !important;height:auto !important;max-width:52vw;flex:0 1 auto !important}.compact-footer .footer-brand img.brand-wordmark{width:174px;height:auto;max-width:62vw}}
+
+/* Compact header wordmark: balanced with the tagline on phones */
+.brand > img.brand-wordmark{display:block;width:196px!important;height:auto!important;flex:0 1 196px!important;max-width:46vw;object-fit:contain}
+@media(max-width:620px){.topbar{gap:8px}.brand > img.brand-wordmark{width:146px!important;height:auto!important;flex:0 1 146px!important;max-width:43vw}.mobile-tagline{font-size:15px;letter-spacing:-.4px}}
