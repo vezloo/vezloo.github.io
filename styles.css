@@ -72,4 +72,4 @@
 .brand{gap:0}
 .brand img.brand-wordmark{display:block;width:248px;height:auto;max-width:48vw;object-fit:contain;flex:0 1 auto}
 .compact-footer .footer-brand img.brand-wordmark{width:218px;height:auto;max-width:62vw}
-@media(max-width:620px){.brand img.brand-wordmark{width:184px;height:auto;max-width:52vw;flex:0 1 auto}.compact-footer .footer-brand img.brand-wordmark{width:174px;height:auto;max-width:62vw}}
+@media(max-width:620px){ .brand img.brand-wordmark{width:184px !important;height:auto !important;max-width:52vw;flex:0 1 auto !important}.compact-footer .footer-brand img.brand-wordmark{width:174px;height:auto;max-width:62vw}}
