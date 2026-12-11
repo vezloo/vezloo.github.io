@@ -66,3 +66,10 @@
 .task-management-card{margin:10px 0;padding:16px}.danger-btn{background:#fff0f0;color:#a12d2d;border:1px solid #f1cccc}.task-management-card .form-foot{text-align:left;margin:8px 0 0;line-height:1.5}
 
 .task-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.task-management-card{margin:10px 0;padding:16px}.task-management-card .task-action-row .small-btn{min-width:76px}.danger-btn{background:#fff0f0;color:#a12d2d;border:1px solid #f1cccc}
+
+
+/* Approved VEZLOO one-line wordmark */
+.brand{gap:0}
+.brand img.brand-wordmark{display:block;width:248px;height:auto;max-width:48vw;object-fit:contain;flex:0 1 auto}
+.compact-footer .footer-brand img.brand-wordmark{width:218px;height:auto;max-width:62vw}
+@media(max-width:620px){.brand img.brand-wordmark{width:184px;height:auto;max-width:52vw;flex:0 1 auto}.compact-footer .footer-brand img.brand-wordmark{width:174px;height:auto;max-width:62vw}}
