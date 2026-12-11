@@ -62,3 +62,5 @@
   color: #789b8a;
   white-space: nowrap;
 }
+
+.task-management-card{margin:10px 0;padding:16px}.danger-btn{background:#fff0f0;color:#a12d2d;border:1px solid #f1cccc}.task-management-card .form-foot{text-align:left;margin:8px 0 0;line-height:1.5}
