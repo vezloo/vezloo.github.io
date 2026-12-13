@@ -13,7 +13,8 @@ const VEZLOO_TRANSLATIONS={"Find work":["Find work","काम खोजें",
   if(!trim)return;
   const entry=lookup.get(trim);
   const value=entry?entry[VEZLOO_LANGUAGES.findIndex(x=>x[0]===current)]:null;
-  node.nodeValue=value?raw.replace(trim,value):raw;
+  const next=value?raw.replace(trim,value):raw;
+  if(node.nodeValue!==next)node.nodeValue=next;
  }
  function translateTree(root){
   if(!root)return;
