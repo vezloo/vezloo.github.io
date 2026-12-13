@@ -31,7 +31,7 @@ const VEZLOO_TRANSLATIONS={"Find work":["Find work","काम खोजें",
   document.documentElement.lang=current;
   document.documentElement.dir=current==='ur'?'rtl':'ltr';
   translateTree(document.body);
-  const picker=document.getElementById('siteLanguage');if(picker)picker.value=current;
+  document.querySelectorAll('#siteLanguage').forEach(picker=>picker.value=current);
  }
  document.addEventListener('change',e=>{if(e.target&&e.target.id==='siteLanguage')setLanguage(e.target.value);});
  const observer=new MutationObserver(records=>records.forEach(r=>{if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)translateNode(n);else translateTree(n);});else if(r.type==='characterData')translateNode(r.target);}));
