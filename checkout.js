@@ -3,7 +3,8 @@ let pendingDraftId=null;
 async function beginVezlooCheckout(){
  const f=document.getElementById('postForm');if(!f||!db)return;
  if(!user){toast('Log in before continuing to payment.');return openAuth('login');}
- if(!f.reportValidity())return;
+ const retryId=new URLSearchParams(location.search).get('retry');
+ if(!retryId&&!f.reportValidity())return;
  const b=document.getElementById('payPublishButton');busy(b,true,'Preparing secure checkout…');
  try{
   const v=new FormData(f),remote=String(v.get('type')||'Local').toLowerCase()==='remote';
@@ -20,7 +21,7 @@ async function beginVezlooCheckout(){
    const made=await db.from('tasks').insert(payload).select('id').single();if(made.error)throw made.error;taskId=made.data.id;pendingDraftId=taskId;
   }
   const {data,error}=await db.functions.invoke('create-cashfree-order',{body:{task_id:taskId}});
-  if(error)throw error;if(data?.error)throw new Error(data.error);
+  if(error){let message=error.message;try{const detail=await error.context.json();message=detail.error||message;}catch{}throw new Error(message);}if(data?.error)throw new Error(data.error);
   if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment session.');
   if(typeof Cashfree!=='function')throw new Error('Secure checkout library did not load. Refresh and retry.');
   const cashfree=Cashfree({mode:data.mode==='production'?'production':'sandbox'});
