@@ -128,3 +128,40 @@ html,body{max-width:100%;overflow-x:hidden}
  .bottom-nav{padding-bottom:env(safe-area-inset-bottom);height:calc(64px + env(safe-area-inset-bottom))}
 }
 @media(min-width:621px){.footer-language-picker{margin-left:12px}.topbar .language-picker{margin-left:auto}}
+
+/* Multi-page marketplace navigation and app screens */
+.app-topbar .desktop-nav{gap:22px}
+.app-topbar .desktop-nav a{padding:9px 0;white-space:nowrap}
+.app-topbar .desktop-nav a.active{color:var(--ink);border-bottom:2px solid var(--accent)}
+.app-topbar .btn{white-space:nowrap}
+.app-page{min-height:calc(100vh - 140px);background:var(--paper)}
+.page-heading{max-width:850px;margin:0 auto 32px}
+.page-heading h1{font:800 clamp(36px,5vw,58px)/1.05 Manrope,sans-serif;letter-spacing:-2px;margin:0 0 14px}
+.page-heading>p:not(.eyebrow){max-width:650px;font-size:15px;line-height:1.7}
+.app-filters{max-width:1180px;margin:0 auto 24px;padding:16px;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.app-page .task-grid{max-width:1180px;margin:0 auto}
+.app-page .demo-note{max-width:1180px;margin:18px auto}
+.app-post-section{max-width:1240px;margin:0 auto}
+.app-post-section .post-intro h1{font:800 clamp(38px,5vw,58px)/1.05 Manrope,sans-serif;letter-spacing:-2px}
+.app-post-section .post-intro .dash-card{margin-top:30px;padding:22px}
+.app-post-section .post-intro .dash-card p{line-height:1.7}
+.app-dashboard-grid{max-width:1180px;margin:0 auto 22px}
+.app-dashboard-grid .dash-card{padding:26px}
+.app-dashboard-grid .dash-card .btn{margin-top:14px}
+.app-bottom-nav .nav-active{color:var(--accent)!important}
+.app-bottom-nav .nav-active small{color:var(--ink)}
+@media(max-width:850px){.app-topbar .desktop-nav{gap:12px}.app-topbar .desktop-nav a{font-size:11px}}
+@media(max-width:620px){
+ .app-topbar{height:68px;justify-content:space-between;gap:8px}
+ .app-topbar .desktop-nav,.app-topbar>.btn{display:none}
+ .app-topbar .language-picker{display:flex!important;margin-left:auto!important}
+ .app-topbar .brand>img.brand-wordmark{width:142px!important;max-width:42vw!important}
+ .app-page{padding-bottom:18px}
+ .page-heading h1{font-size:38px}
+ .app-filters{margin:0 20px 22px;padding:12px}
+ .app-page .task-grid{padding:0 20px}
+ .app-page .demo-note{padding:0 20px}
+ .app-post-section{padding:44px 18px}
+ .app-dashboard-grid{padding:0 18px}
+ .app-bottom-nav{display:flex}
+}
