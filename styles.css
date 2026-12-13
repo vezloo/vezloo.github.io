@@ -165,3 +165,30 @@ html,body{max-width:100%;overflow-x:hidden}
  .app-dashboard-grid{padding:0 18px}
  .app-bottom-nav{display:flex}
 }
+
+/* Marketplace communication, trust and payments */
+.workspace-split{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.8fr);gap:18px;max-width:1180px;margin:auto}
+.conversation-list{display:grid;gap:8px;margin-top:14px}
+.conversation-item{display:grid;gap:5px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.conversation-item small,.notification-item small{color:var(--muted);font-size:10px}
+.chat-panel{display:flex;flex-direction:column;min-height:520px}
+.chat-messages{display:flex;flex-direction:column;gap:10px;flex:1;min-height:300px;max-height:58vh;overflow:auto;padding:14px 0}
+.chat-bubble{max-width:82%;padding:12px 14px;border-radius:15px;background:var(--sage2);align-self:flex-start}
+.chat-bubble.mine{background:var(--ink);color:white;align-self:flex-end}
+.chat-bubble p{margin:0 0 5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-bubble small{font-size:9px;opacity:.75}
+.chat-compose{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.chat-compose input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.notification-list{display:grid;gap:8px;margin-top:16px}
+.notification-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#fff;margin:8px 0}
+.notification-item.unread{border-color:var(--accent);background:#f4f8f4}
+.notification-item p{font-size:12px;line-height:1.6;margin:5px 0;color:var(--muted)}
+#disputeForm,#verificationForm{display:grid;gap:12px;margin-top:18px}
+#disputeForm label,#verificationForm label{display:grid;gap:6px;font-size:12px;font-weight:700}
+#disputeForm input,#disputeForm select,#disputeForm textarea,#verificationForm select,#verificationForm textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit}
+.admin-warning{max-width:1180px;margin:0 auto 20px;padding:14px;border:1px solid #e7d9b3;background:#fff9e9;border-radius:12px;font-size:12px}
+.post-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.payment-status-card{max-width:720px;margin:auto;padding:26px}
+.payment-status-card #paymentStatus{margin-bottom:18px;line-height:1.7}
+.payment-status-card .btn{margin:6px 8px 0 0}
+@media(max-width:620px){.workspace-split{grid-template-columns:1fr;padding:0 18px}.chat-panel{min-height:460px}.post-actions{grid-template-columns:1fr}.notification-item{flex-direction:column}.app-page .section{padding-left:18px;padding-right:18px}}
