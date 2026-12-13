@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="title desc">
-<title id="title">Vezloo</title>
-<desc id="desc">Vezloo wordmark in a refined, bold serif style, in deep forest green.</desc>
-<text x="12" y="166" fill="#17352e" font-family="Georgia, 'Times New Roman', serif" font-size="174" font-weight="700" letter-spacing="-7">Vezloo</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 120" role="img" aria-labelledby="title desc">
+<title id="title">VEZLOO</title>
+<desc id="desc">The VEZLOO logo: its white line symbol in a forest-green rounded square, followed by the VEZLOO name in forest-green lettering.</desc>
+<rect x="0" y="10" width="100" height="100" rx="25" fill="#17352e"/>
+<path d="M18 29 L44 83 C49 93 56 89 61 80 L83 42 C88 32 81 26 74 34 C64 46 54 64 44 78" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="77" cy="34" r="5" fill="#c7ddd0"/>
+<text x="126" y="91" fill="#17352e" font-family="Manrope, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-3">VEZLOO</text>
 </svg>
