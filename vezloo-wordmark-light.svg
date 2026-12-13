@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 120" role="img" aria-labelledby="title desc">
-<title id="title">VEZLOO</title>
-<desc id="desc">White VEZLOO wordmark with its original line symbol.</desc>
-<path d="M18 29 L44 83 C49 93 56 89 61 80 L83 42 C88 32 81 26 74 34 C64 46 54 64 44 78" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="77" cy="34" r="5" fill="#c7ddd0"/>
-<text x="126" y="91" fill="#ffffff" font-family="Manrope, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-3">VEZLOO</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" role="img" aria-labelledby="title desc">
+<title id="title">VEZLOO</title><desc id="desc">Original VEZLOO V-loop symbol followed by the white VEZLOO name.</desc>
+<g>
+<path d="M24 25 L55 91" fill="none" stroke="#c7ddd0" stroke-width="9" stroke-linecap="round"/>
+<path d="M94 25 L55 91" fill="none" stroke="#c7ddd0" stroke-width="9" stroke-linecap="round"/>
+<path d="M49 76 C61 63 73 39 87 31 C99 24 110 36 112 51 C116 72 99 90 79 92 C65 93 54 86 49 76" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="94" cy="39" r="6.5" fill="#c7ddd0"/>
+</g>
+<text x="126" y="89" fill="#ffffff" font-family="Manrope, Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2.5">VEZLOO</text>
 </svg>
