@@ -85,3 +85,22 @@
 .how-link:hover span{transform:translateX(4px)}
 .how-page-intro{padding-top:42px}
 .how-page-back{display:inline-flex;margin:0 0 22px;color:var(--accent);font-size:13px;font-weight:700}
+
+/* Professional identity and post-completion reputation */
+#professionalProfileForm{display:grid;gap:12px}
+#professionalProfileForm label,#reviewForm label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
+#professionalProfileForm input:not([type=checkbox]),#professionalProfileForm textarea,#reviewForm textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+#professionalProfileForm .profile-visibility{display:flex;align-items:center;gap:9px;font-weight:600}
+.profile-visibility input{width:18px;height:18px;accent-color:var(--ink)}
+.profile-rating{display:flex;align-items:center;gap:8px;margin:12px 0 18px}
+.stars{color:#d6a23d;letter-spacing:1px;white-space:nowrap}
+.profile-tags{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 16px}
+.profile-tags span{padding:6px 10px;border-radius:999px;background:var(--sage2);color:var(--ink2);font-size:12px}
+.profile-review{padding:10px 0;border-top:1px solid var(--line)}
+.profile-review p{margin:5px 0;font-size:13px}
+.profile-review small{color:var(--muted)}
+.review-target{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.review-stars{display:flex;justify-content:center;gap:10px;margin:18px 0 8px}
+.review-star{border:0;background:transparent;color:#c7cec9;font-size:38px;line-height:1;padding:3px}
+.review-star.selected{color:#d6a23d}
+@media(max-width:620px){.review-target{align-items:flex-start;flex-direction:column}.review-star{font-size:34px}}
