@@ -37,6 +37,7 @@ function showProfile(){
  const p=profile||{},w=professionalProfile||{},m=user.user_metadata||{};
  openModal(`<p class="eyebrow">YOUR VEZLOO IDENTITY</p><h2 id="modalTitle">Professional profile</h2><p class="muted">Build a profile customers can use to understand your experience and choose you for suitable work. Your email and mobile number remain private.</p>
  <form id="professionalProfileForm">
+ <div class="avatar-editor"><img id="profilePhotoPreview" src="${esc(w.avatar_url||'')}" alt="Profile photo" class="${w.avatar_url?'has-photo':''}"><div><label class="avatar-upload-label" for="profilePhoto">Profile photo</label><input id="profilePhoto" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WebP · maximum 3 MB</small></div></div>
  <label>Display name<input name="display_name" maxlength="100" required value="${esc(w.display_name||p.full_name||m.full_name||'')}"></label>
  <label>Occupation / professional headline<input name="occupation" maxlength="100" value="${esc(w.occupation||p.occupation||m.occupation||'')}" placeholder="e.g. Agriculture graduate"></label>
  <label>City<input name="city" maxlength="100" value="${esc(w.city||p.city||'')}"></label>
@@ -55,6 +56,7 @@ function showProfile(){
  <button class="btn ghost full-btn" id="profileLogout" type="button">Log out</button>`);
  $('#professionalProfileForm')?.addEventListener('submit',saveProfessionalProfile);
  $('#profileLogout')?.addEventListener('click',signOut);
+ $('#profilePhoto')?.addEventListener('change',e=>{const file=e.target.files?.[0],img=$('#profilePhotoPreview');if(!file||!img)return;const reader=new FileReader();reader.onload=()=>{img.src=reader.result;img.classList.add('has-photo');};reader.readAsDataURL(file);});
 }
  
 function splitList(v){return String(v||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,30);}
@@ -70,7 +72,8 @@ async function saveProfessionalProfile(e){
  try{
   const base=await db.from('profiles').update({full_name:name,occupation:occupation||null,city:city||null,bio:bio||null,skills}).eq('id',user.id);
   if(base.error)throw base.error;
-  const pub=await db.from('worker_profiles').upsert({user_id:user.id,display_name:name,occupation:occupation||null,city:city||null,bio:bio||null,skills,qualification:String(v.get('qualification')||'').trim()||null,education_level:String(v.get('education_level')||'').trim()||null,languages,communication:String(v.get('communication')||'').trim()||null,experience_years:experience,portfolio_url:portfolio||null,is_public:v.get('is_public')==='on',updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  let avatarUrl=professionalProfile?.avatar_url||null;const photo=f.elements.namedItem('profile_photo')?.files?.[0];if(photo){if(!['image/jpeg','image/png','image/webp'].includes(photo.type))throw new Error('Choose a JPG, PNG or WebP image.');if(photo.size>3*1024*1024)throw new Error('Profile photo must be 3 MB or smaller.');const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';const path=`${user.id}/profile-${Date.now()}.${ext}`;const uploaded=await db.storage.from('avatars').upload(path,photo,{cacheControl:'3600',upsert:false,contentType:photo.type});if(uploaded.error)throw uploaded.error;avatarUrl=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;}
+  const pub=await db.from('worker_profiles').upsert({user_id:user.id,display_name:name,avatar_url:avatarUrl,occupation:occupation||null,city:city||null,bio:bio||null,skills,qualification:String(v.get('qualification')||'').trim()||null,education_level:String(v.get('education_level')||'').trim()||null,languages,communication:String(v.get('communication')||'').trim()||null,experience_years:experience,portfolio_url:portfolio||null,is_public:v.get('is_public')==='on',updated_at:new Date().toISOString()},{onConflict:'user_id'});
   if(pub.error)throw pub.error;
   await loadProfile();toast('Professional profile saved.');showProfile();
  }catch(err){console.error(err);toast(err.message||'Could not save your profile.');busy(b,false,label);}
