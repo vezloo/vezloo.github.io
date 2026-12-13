@@ -196,7 +196,7 @@ async function uploadTaskPhotos(taskId){
   const path=taskId+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;
   const up=await db.storage.from('task-photos').upload(path,file,{contentType:file.type,upsert:false});
   if(up.error)throw up.error;
-  const ins=await db.from('task_photos').insert({task_id:taskId,uploaded_by:user.id,storage_path:path,photo_kind:'work_area'});
+  const ins=await db.from('task_photos').insert({task_id:taskId,uploaded_by:user.id,storage_path:path,photo_kind:$('#taskPhotoKind')?.value||'work_area'});
   if(ins.error){await db.storage.from('task-photos').remove([path]);throw ins.error;}
   uploaded.push(path);
  }
