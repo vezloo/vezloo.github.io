@@ -5,12 +5,15 @@ const VEZLOO_TRANSLATIONS={"Find work":["Find work","काम खोजें",
  const KEY='vezloo_language';
  let current='en';
  const lookup=new Map(Object.entries(VEZLOO_TRANSLATIONS));
+ const originals=new WeakMap();
  function translateNode(node){
   if(!node||node.nodeType!==Node.TEXT_NODE)return;
-  const raw=node.nodeValue,trim=raw.trim();
-  if(!trim||!lookup.has(trim))return;
-  const value=lookup.get(trim)[VEZLOO_LANGUAGES.findIndex(x=>x[0]===current)];
-  if(value)node.nodeValue=raw.replace(trim,value);
+  if(!originals.has(node))originals.set(node,node.nodeValue);
+  const raw=originals.get(node),trim=raw.trim();
+  if(!trim)return;
+  const entry=lookup.get(trim);
+  const value=entry?entry[VEZLOO_LANGUAGES.findIndex(x=>x[0]===current)]:null;
+  node.nodeValue=value?raw.replace(trim,value):raw;
  }
  function translateTree(root){
   if(!root)return;
