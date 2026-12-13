@@ -335,3 +335,21 @@ body.post-mode .compact-footer{background:#202447}
  .footer.compact-footer{padding:18px 7vw 96px!important}
  .footer.compact-footer .footer-brand .brand-wordmark{width:190px!important}
 }
+
+
+/* Final requested lockup: original wordmark with tagline immediately to its right */
+.topbar .brand-lockup{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;white-space:nowrap!important;min-width:0!important}
+.topbar .brand-lockup .brand-wordmark{display:block!important;width:168px!important;max-width:42vw!important;height:auto!important;flex:0 1 auto!important}
+.topbar .brand-lockup .brand-tagline{display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;margin:0!important;color:#789b8a!important;font-family:'DM Serif Display',Georgia,serif!important;font-style:italic!important;font-size:17px!important;letter-spacing:.1px!important;font-weight:400!important;line-height:1!important}
+@media(max-width:620px){
+ .topbar{height:76px!important;min-height:76px!important;padding:0 14px!important;gap:6px!important}
+ .topbar .brand-lockup{gap:7px!important}
+ .topbar .brand-lockup .brand-wordmark{width:clamp(112px,39vw,145px)!important;max-width:39vw!important}
+ .topbar .brand-lockup .brand-tagline{font-size:clamp(11px,3.4vw,13px)!important;letter-spacing:0!important}
+}
+/* Compact footer: only the language picker lives at the bottom */
+.footer.compact-footer{display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;min-height:0!important;height:auto!important;gap:0!important;padding:10px 22px calc(76px + env(safe-area-inset-bottom))!important}
+.footer.compact-footer .home-language-picker{display:flex!important;align-items:center!important;gap:7px!important;margin:0!important}
+.footer.compact-footer .home-language-picker .language-picker-label{display:none!important}
+.footer.compact-footer .home-language-picker #siteLanguage{width:132px!important;min-width:108px!important;max-width:46vw!important;padding:7px 25px 7px 10px!important;font-size:11px!important}
+@media(min-width:621px){.footer.compact-footer{padding:12px 7vw 84px!important}}
