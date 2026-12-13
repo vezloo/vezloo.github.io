@@ -205,3 +205,6 @@ html,body{max-width:100%;overflow-x:hidden}
 .task-photo-gallery h3{margin-bottom:10px}
 .task-photo-grid a{display:block}
 .task-photo-grid img{height:130px}
+
+/* Keep the official tagline visible in compact app headers without growing the header. */
+@media(max-width:620px){.app-topbar{gap:6px}.app-topbar .brand img.brand-wordmark{width:120px!important;max-width:32vw!important;flex:0 1 120px!important}.app-topbar .mobile-tagline{display:block;flex:0 0 auto;font-size:12px;letter-spacing:-.3px;white-space:nowrap}.app-topbar .language-picker{margin-left:auto;flex:0 1 auto}.app-topbar #siteLanguage{min-width:84px;max-width:100px}}
