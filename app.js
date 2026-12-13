@@ -86,7 +86,7 @@ async function showPublicProfile(userId){
   const p=pr.data;if(!p||p.is_public===false){openModal('<p class="eyebrow">VEZLOO PROFILE</p><h2 id="modalTitle">Profile is private</h2><p>This member has chosen not to display their professional profile.</p>');return;}
   const reviews=rr.data||[],avg=reviews.length?reviews.reduce((a,x)=>a+Number(x.rating||0),0)/reviews.length:0;
   const stars=n=>'★'.repeat(Math.max(0,Math.min(5,Math.round(n))))+'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(n))));
-  openModal(`<p class="eyebrow">VEZLOO PROFESSIONAL PROFILE</p><h2 id="modalTitle">${esc(p.display_name||'VEZLOO member')}</h2><p class="muted">${esc(p.occupation||'Member')} ${p.city?'· '+esc(p.city):''}</p>
+  openModal(`<p class="eyebrow">VEZLOO PROFESSIONAL PROFILE</p>${p.avatar_url?`<img class="public-profile-photo" src="${esc(p.avatar_url)}" alt="Profile photo">`:`<div class="public-profile-photo avatar-placeholder">${esc((p.display_name||"V").slice(0,1).toUpperCase())}</div>`}<h2 id="modalTitle">${esc(p.display_name||'VEZLOO member')}</h2><p class="muted">${esc(p.occupation||'Member')} ${p.city?'· '+esc(p.city):''}</p>
   <div class="profile-rating"><span class="stars">${stars(avg)}</span> <b>${reviews.length?avg.toFixed(1):'New'}</b> <span class="muted">(${reviews.length} reviews)</span></div>
   ${p.bio?`<h3>About</h3><p>${esc(p.bio)}</p>`:''}
   ${p.qualification?`<h3>Qualifications</h3><p>${esc(p.qualification)} ${p.education_level?'· '+esc(p.education_level):''}</p>`:''}
