@@ -20,6 +20,7 @@ async function beginVezlooCheckout(){
    const payload={customer_id:user.id,title:String(v.get('title')).trim(),description:String(v.get('description')).trim(),category:String(v.get('category')).trim(),task_type:remote?'remote':'local',city:remote?null:String(v.get('city')||'').trim(),pincode:remote?null:String(v.get('pin')||'').trim(),skills:[],payment_per_worker:pay,workers_needed:workers,deadline:deadline.toISOString(),status:'draft',admin_approved:false};
    const made=await db.from('tasks').insert(payload).select('id').single();if(made.error)throw made.error;taskId=made.data.id;pendingDraftId=taskId;
   }
+  await uploadTaskPhotos(taskId);
   const {data,error}=await db.functions.invoke('create-cashfree-order',{body:{task_id:taskId}});
   if(error){let message=error.message;try{const detail=await error.context.json();message=detail.error||message;}catch{}throw new Error(message);}if(data?.error)throw new Error(data.error);
   if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment session.');
