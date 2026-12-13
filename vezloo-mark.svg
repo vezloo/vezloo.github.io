@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Vezloo">
-  <rect width="120" height="120" rx="30" fill="#17352e"/>
-  <text x="60" y="87" text-anchor="middle" fill="#c7ddd0" font-family="Georgia, 'Times New Roman', serif" font-size="88" font-weight="700">V</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="VEZLOO symbol">
+  <rect width="120" height="120" rx="28" fill="#17352e"/>
+  <path d="M22 23 L52 86 C56 94 63 92 68 83 L97 34 C102 24 94 18 86 27 C74 41 62 62 52 79" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="89" cy="27" r="5.5" fill="#c7ddd0"/>
 </svg>
