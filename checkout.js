@@ -7,7 +7,8 @@ async function beginVezlooCheckout(){
  const b=document.getElementById('payPublishButton');busy(b,true,'Preparing secure checkout…');
  try{
   const v=new FormData(f),remote=String(v.get('type')||'Local').toLowerCase()==='remote';
-  let taskId=pendingDraftId;
+  let taskId=pendingDraftId||new URLSearchParams(location.search).get('retry');
+  if(taskId){const check=await db.from('tasks').select('id,customer_id,status').eq('id',taskId).maybeSingle();if(check.error||!check.data||check.data.customer_id!==user.id||check.data.status!=='draft')throw new Error('This draft is unavailable for payment.');}
   if(!taskId){
    const date=String(v.get('deadline')||'');const deadline=new Date(date+'T23:59:59');
    const pay=Number(v.get('pay')),workers=Number(v.get('workers'));
