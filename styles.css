@@ -104,3 +104,6 @@
 .review-star{border:0;background:transparent;color:#c7cec9;font-size:38px;line-height:1;padding:3px}
 .review-star.selected{color:#d6a23d}
 @media(max-width:620px){.review-target{align-items:flex-start;flex-direction:column}.review-star{font-size:34px}}
+
+/* VEZLOO profile photo upload and display */
+.avatar-editor{display:flex;align-items:center;gap:15px;padding:12px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}.avatar-editor img,.public-profile-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--sage2);border:2px solid var(--line)}.avatar-editor img:not(.has-photo){visibility:hidden}.avatar-editor>div{flex:1;min-width:0}.avatar-upload-label{display:block;font-weight:800;color:var(--ink);margin-bottom:8px}.avatar-editor input[type=file]{font-size:12px;padding:8px}.avatar-editor small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.public-profile-photo{display:block;width:104px;height:104px;margin:12px auto 18px}.avatar-placeholder{display:grid;place-items:center;font:800 34px Manrope;color:var(--ink)}
