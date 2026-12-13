@@ -222,3 +222,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .more-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
 .more-menu-grid .btn{margin:0;justify-content:flex-start;text-align:left;min-height:48px}
 @media(max-width:420px){.more-menu-grid{grid-template-columns:1fr}}
+
+/* VEZLOO simplified four-item navigation and Bright & Airy work modes */
+.desktop-nav{align-items:center;gap:24px}.desktop-more-link{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:8px 0}
+.bottom-nav.app-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;justify-items:center;gap:4px}
+.bottom-nav.app-bottom-nav a,.bottom-nav.app-bottom-nav button{width:100%;height:100%;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#6e817c;text-decoration:none;font:inherit;font-size:20px;border:0;border-radius:14px;background:transparent;cursor:pointer}
+.bottom-nav.app-bottom-nav small{font-size:10px;font-weight:700;white-space:nowrap}.bottom-nav.app-bottom-nav .nav-active{background:#087e83!important;color:#fff!important;box-shadow:0 4px 12px rgba(8,126,131,.2)}.bottom-nav.app-bottom-nav .nav-active small{color:#fff!important}
+body.explore-mode{--ink:#064b4b;--ink2:#126b6b;--paper:#f2fbfa;--line:#dcefed;--sage:#b9e7e2;--sage2:#e3f7f5;--accent:#087e83}body.explore-mode .app-page{background:#f2fbfa}
+body.post-mode{--ink:#064b4b;--ink2:#126b6b;--paper:#f0f9f8;--line:#d2e9e6;--sage:#a9ded8;--sage2:#dff3f0;--accent:#087e83}body.post-mode .app-page{background:linear-gradient(180deg,#e8f7f5 0,#f5fbfa 360px)}
+body.post-mode .app-post-section .post-intro{padding:24px;border-radius:22px;background:linear-gradient(135deg,#087e83,#075b60);color:#fff;margin-bottom:18px}
+body.post-mode .app-post-section .post-intro .eyebrow,body.post-mode .app-post-section .post-intro p{color:#e0f5f2}body.post-mode .app-post-section .post-intro h1,body.post-mode .app-post-section .post-intro h1 em{color:#fff}
+body.post-mode .app-post-section .post-intro .dash-card{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff}body.post-mode .form-card{border:1px solid #cce7e3;box-shadow:0 16px 42px rgba(8,126,131,.09)}
+.more-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.more-menu-grid .btn{margin:0;justify-content:flex-start;text-align:left;min-height:48px}
+@media(max-width:620px){.desktop-nav{display:none!important}.bottom-nav.app-bottom-nav{height:64px;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 8px env(safe-area-inset-bottom);box-sizing:content-box}.bottom-nav.app-bottom-nav a,.bottom-nav.app-bottom-nav button{min-height:54px;font-size:20px}.bottom-nav.app-bottom-nav small{font-size:10px}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}}
+@media(max-width:420px){.more-menu-grid{grid-template-columns:1fr}}
