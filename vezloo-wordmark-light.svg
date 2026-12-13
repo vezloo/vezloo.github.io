@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 120" role="img" aria-labelledby="title desc">
+<title id="title">VEZLOO</title>
+<desc id="desc">White VEZLOO wordmark with its original line symbol.</desc>
+<path d="M18 29 L44 83 C49 93 56 89 61 80 L83 42 C88 32 81 26 74 34 C64 46 54 64 44 78" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="77" cy="34" r="5" fill="#c7ddd0"/>
+<text x="126" y="91" fill="#ffffff" font-family="Manrope, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-3">VEZLOO</text>
+</svg>
