@@ -236,3 +236,49 @@ body.post-mode .app-post-section .post-intro .dash-card{background:rgba(255,255,
 .more-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.more-menu-grid .btn{margin:0;justify-content:flex-start;text-align:left;min-height:48px}
 @media(max-width:620px){.desktop-nav{display:none!important}.bottom-nav.app-bottom-nav{height:64px;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 8px env(safe-area-inset-bottom);box-sizing:content-box}.bottom-nav.app-bottom-nav a,.bottom-nav.app-bottom-nav button{min-height:54px;font-size:20px}.bottom-nav.app-bottom-nav small{font-size:10px}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}}
 @media(max-width:420px){.more-menu-grid{grid-template-columns:1fr}}
+
+
+/* VEZLOO brand lockup — official wordmark with its fixed tagline */
+.brand-lockup{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;line-height:1}
+.brand-lockup .brand-wordmark{display:block;width:168px;max-width:100%;height:auto}
+.brand-lockup .brand-tagline{display:block;margin-left:2px;font:600 10px/1.2 'DM Sans',sans-serif;letter-spacing:.55px;color:#71817b}
+.app-topbar .brand-lockup .brand-wordmark{width:142px}
+.app-topbar .brand-lockup .brand-tagline{font-size:9px}
+@media(max-width:620px){
+ .topbar{min-height:78px;height:auto;padding:9px 16px}
+ .brand-lockup .brand-wordmark{width:142px}
+ .brand-lockup .brand-tagline{font-size:9px}
+ .app-topbar .brand-lockup .brand-wordmark{width:116px!important;max-width:34vw!important}
+ .app-topbar .brand-lockup .brand-tagline{font-size:8px}
+ .app-topbar{gap:8px}
+}
+/* Original forest/sage identity is the only default theme */
+body:not(.explore-mode):not(.post-mode){--ink:#17352e;--ink2:#29483f;--paper:#f6f8f5;--line:#e3eae4;--sage:#c7ddd0;--sage2:#eaf2ed;--accent:#789b8a;background:#f6f8f5;color:#17352e}
+body:not(.explore-mode):not(.post-mode) .bottom-nav.app-bottom-nav .nav-active{background:#17352e!important;color:#fff!important;box-shadow:0 4px 12px rgba(23,53,46,.18)}
+body:not(.explore-mode):not(.post-mode) .bottom-nav.app-bottom-nav .nav-active small{color:#fff!important}
+/* Explore Tasks — Bright & Airy theme, scoped to this page only */
+body.explore-mode{--ink:#164d4a;--ink2:#246c68;--paper:#f3faf8;--line:#dcebe7;--sage:#c5e2da;--sage2:#e7f3ef;--accent:#6caa9b;background:#f3faf8;color:#164d4a}
+body.explore-mode .app-page{background:#f3faf8}
+body.explore-mode .bottom-nav.app-bottom-nav .nav-active{background:#164d4a!important;color:#fff!important}
+/* Post task — separate midnight-indigo/lavender workspace */
+body.post-mode{--ink:#202447;--ink2:#343b70;--paper:#f5f4fc;--line:#e2e0f1;--sage:#d9d7f3;--sage2:#efeffa;--accent:#7772c9;background:#f5f4fc;color:#202447}
+body.post-mode .topbar{background:#202447;border-color:#343b70;color:#fff}
+body.post-mode .brand-lockup .brand-tagline{color:#d6d5f0}
+body.post-mode .desktop-nav{color:#e2e2f4}
+body.post-mode .desktop-nav a:hover,body.post-mode .desktop-more-link:hover{color:#c6c3ff}
+body.post-mode .language-picker-label{color:#d5d5ed}
+body.post-mode .language-picker select,body.post-mode #siteLanguage{background:#343b70;color:#fff;border-color:#555a91}
+body.post-mode .app-page{background:linear-gradient(180deg,#ecebfa 0,#f7f6fc 440px)}
+body.post-mode .app-post-section .post-intro{padding:26px;border-radius:24px;background:linear-gradient(135deg,#25294f 0%,#514c91 100%);color:#fff;margin-bottom:20px;box-shadow:0 20px 50px rgba(32,36,71,.16)}
+body.post-mode .app-post-section .post-intro .eyebrow,body.post-mode .app-post-section .post-intro p{color:#e0dff6}
+body.post-mode .app-post-section .post-intro h1,body.post-mode .app-post-section .post-intro h1 em{color:#fff}
+body.post-mode .app-post-section .post-intro .dash-card{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}
+body.post-mode .app-post-section .post-intro .dash-card p{color:#e0dff6}
+body.post-mode .form-card{border:1px solid #dedcf0;box-shadow:0 18px 48px rgba(32,36,71,.1);background:#fff}
+body.post-mode .form-card h3{color:#25294f}
+body.post-mode .form-card input:focus,body.post-mode .form-card select:focus,body.post-mode .form-card textarea:focus{border-color:#7772c9;outline:3px solid #eeedfa}
+body.post-mode .btn.primary{background:#343b70;color:#fff}
+body.post-mode .fee-summary{background:#f1f0fa;border-color:#e0def1;color:#343b70}
+body.post-mode .bottom-nav.app-bottom-nav .nav-active{background:#343b70!important;color:#fff!important}
+body.post-mode .bottom-nav.app-bottom-nav{background:#fff;border-color:#e2e0f1}
+body.post-mode .compact-footer{background:#202447}
