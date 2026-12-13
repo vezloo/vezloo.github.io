@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="VEZLOO symbol">
-  <rect width="120" height="120" rx="28" fill="#17352e"/>
-  <path d="M22 23 L52 86 C56 94 63 92 68 83 L97 34 C102 24 94 18 86 27 C74 41 62 62 52 79" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="89" cy="27" r="5.5" fill="#c7ddd0"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="VEZLOO original V-loop symbol"><rect width="120" height="120" rx="25" fill="#17352e"/>
+<path d="M24 25 L55 91" fill="none" stroke="#c7ddd0" stroke-width="9" stroke-linecap="round"/>
+<path d="M94 25 L55 91" fill="none" stroke="#c7ddd0" stroke-width="9" stroke-linecap="round"/>
+<path d="M49 76 C61 63 73 39 87 31 C99 24 110 36 112 51 C116 72 99 90 79 92 C65 93 54 86 49 76" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="94" cy="39" r="6.5" fill="#c7ddd0"/></svg>
