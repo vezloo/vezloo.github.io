@@ -78,7 +78,7 @@ async function saveProfessionalProfile(e){
 async function showPublicProfile(userId){
  if(!userId)return;
  try{
-  const [pr,rr]=await Promise.all([db.from('worker_profiles').select('*').eq('user_id',userId).maybeSingle(),db.from('reviews').select('rating,comment,created_at').eq('reviewee_id',userId).order('created_at',{ascending:false}).limit(30)]);
+  const [pr,rr]=await Promise.all([db.from('worker_profiles').select('*').eq('user_id',userId).maybeSingle(),db.from('reviews').select('rating,comment,created_at').eq('reviewee_id',userId).order('created_at',{ascending:false})]);
   if(pr.error)throw pr.error;if(rr.error)throw rr.error;
   const p=pr.data;if(!p||p.is_public===false){openModal('<p class="eyebrow">VEZLOO PROFILE</p><h2 id="modalTitle">Profile is private</h2><p>This member has chosen not to display their professional profile.</p>');return;}
   const reviews=rr.data||[],avg=reviews.length?reviews.reduce((a,x)=>a+Number(x.rating||0),0)/reviews.length:0;
