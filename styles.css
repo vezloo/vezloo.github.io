@@ -77,3 +77,11 @@
 /* Compact header wordmark: balanced with the tagline on phones */
 .brand > img.brand-wordmark{display:block;width:196px!important;height:auto!important;flex:0 1 196px!important;max-width:46vw;object-fit:contain}
 @media(max-width:620px){.topbar{gap:8px}.brand > img.brand-wordmark{width:146px!important;height:auto!important;flex:0 1 146px!important;max-width:43vw}.mobile-tagline{font-size:15px;letter-spacing:-.4px}}
+
+/* Dedicated How VEZLOO Works page link */
+.how-link-wrap{display:flex;justify-content:center;padding:22px 20px 30px;background:var(--paper)}
+.how-link{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;border-bottom:1px solid var(--accent);padding:7px 0}
+.how-link span{color:var(--accent);font-size:18px;transition:transform .2s}
+.how-link:hover span{transform:translateX(4px)}
+.how-page-intro{padding-top:42px}
+.how-page-back{display:inline-flex;margin:0 0 22px;color:var(--accent);font-size:13px;font-weight:700}
