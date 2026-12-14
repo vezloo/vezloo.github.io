@@ -532,3 +532,80 @@ body.post-mode .compact-footer{background:#202447}
   .footer.compact-footer .footer-brand-note{font-size:10px!important;letter-spacing:-.15px!important}
   .footer.compact-footer .home-language-picker #siteLanguage{width:44px!important;min-width:44px!important;max-width:44px!important}
 }
+
+
+/* Footer reference alignment: large logo at left, secondary line at far right */
+.footer.compact-footer{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(76px,12vw,150px)!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0 6.5%!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  border-top:1px solid #e3eae4!important;
+}
+.footer.compact-footer .footer-brand-lockup{
+  position:absolute!important;
+  inset:0 6.5% 0 6.5%!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:20px!important;
+  min-width:0!important;
+}
+.footer.compact-footer .footer-brand{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 1 40%!important;
+  min-width:0!important;
+  line-height:1!important;
+}
+.footer.compact-footer .footer-brand .brand-wordmark{
+  display:block!important;
+  width:clamp(150px,36vw,550px)!important;
+  max-width:100%!important;
+  height:auto!important;
+}
+.footer.compact-footer .footer-brand-note{
+  display:block!important;
+  flex:0 1 auto!important;
+  margin-left:auto!important;
+  color:#789b8a!important;
+  font-family:'DM Serif Display',Georgia,serif!important;
+  font-style:italic!important;
+  font-weight:400!important;
+  font-size:clamp(17px,3.1vw,44px)!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  text-align:right!important;
+}
+.footer.compact-footer .home-language-picker{
+  position:absolute!important;
+  left:6.5%!important;
+  bottom:3px!important;
+  display:flex!important;
+  align-items:center!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:2!important;
+}
+.footer.compact-footer .home-language-picker .language-picker-label{display:none!important}
+.footer.compact-footer .home-language-picker #siteLanguage{
+  width:38px!important;min-width:38px!important;max-width:38px!important;
+  height:20px!important;padding:0 1px 0 3px!important;
+  border:1px solid #dce6df!important;border-radius:5px!important;
+  background:#fff!important;color:#17352e!important;font-size:9px!important;
+}
+@media(max-width:620px){
+  .footer.compact-footer{height:72px!important;padding:0 14px!important}
+  .footer.compact-footer .footer-brand-lockup{inset:0 14px!important;gap:8px!important}
+  .footer.compact-footer .footer-brand{flex:0 1 48%!important}
+  .footer.compact-footer .footer-brand .brand-wordmark{width:clamp(132px,39vw,190px)!important;max-width:100%!important}
+  .footer.compact-footer .footer-brand-note{font-size:clamp(13px,3.6vw,18px)!important}
+  .footer.compact-footer .home-language-picker{left:14px!important;bottom:2px!important}
+  .footer.compact-footer .home-language-picker #siteLanguage{width:34px!important;min-width:34px!important;max-width:34px!important;height:17px!important;font-size:8px!important}
+}
