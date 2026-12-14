@@ -400,3 +400,57 @@ body.post-mode .compact-footer{background:#202447}
   font-size:11px!important;
   line-height:1!important;
 }
+
+
+/* Compact footer brand lockup: secondary line differs from the header tagline */
+.footer.compact-footer{
+  background:transparent!important;
+  color:var(--ink)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:10px 16px 12px!important;
+}
+.footer.compact-footer .footer-brand-lockup{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  min-width:0!important;
+}
+.footer.compact-footer .footer-brand{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+  line-height:1!important;
+}
+.footer.compact-footer .footer-brand .brand-wordmark{
+  display:block!important;
+  width:clamp(112px,32vw,145px)!important;
+  max-width:40vw!important;
+  height:auto!important;
+}
+.footer.compact-footer .footer-brand-note{
+  display:inline-block!important;
+  color:#789b8a!important;
+  font:italic 400 13px/1.2 'DM Serif Display',Georgia,serif!important;
+  white-space:nowrap!important;
+}
+.footer.compact-footer .home-language-picker{display:flex!important;align-items:center!important;margin:0!important}
+.footer.compact-footer .home-language-picker .language-picker-label{display:none!important}
+.footer.compact-footer .home-language-picker #siteLanguage{
+  width:58px!important;min-width:58px!important;max-width:58px!important;height:30px!important;
+  padding:3px 4px 3px 7px!important;border:1px solid #dce6df!important;border-radius:8px!important;
+  background:#fff!important;color:#17352e!important;font-size:10px!important;
+}
+@media(min-width:621px){
+  .footer.compact-footer{padding:12px 7vw 16px!important}
+  .footer.compact-footer .footer-brand .brand-wordmark{width:145px!important}
+  .footer.compact-footer .footer-brand-note{font-size:14px!important}
+}
