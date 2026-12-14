@@ -721,3 +721,7 @@ body.post-mode .compact-footer{background:#202447}
 .footer.compact-footer .home-language-picker .language-picker-label{display:none!important}
 .footer.compact-footer .home-language-picker #siteLanguage{width:34px!important;min-width:34px!important;max-width:34px!important;height:17px!important;padding:0 1px 0 3px!important;border:1px solid #dce6df!important;border-radius:5px!important;background:#fff!important;color:#17352e!important;font-size:8px!important}
 @media(max-width:390px){.footer.compact-footer{height:72px!important;min-height:72px!important;padding:0 10px!important}.footer.compact-footer .footer-brand .brand-wordmark{width:clamp(124px,36vw,140px)!important;max-width:39vw!important}.footer.compact-footer .footer-brand-note{right:0!important;font-size:clamp(10px,2.8vw,11px)!important;letter-spacing:-.25px!important}.footer.compact-footer .home-language-picker{left:10px!important}}
+
+/* Reserve a separate lower strip for the Home-only EN control */
+.footer.compact-footer:has(.home-language-picker) .footer-brand-lockup{height:52px!important}
+.footer.compact-footer:has(.home-language-picker){height:72px!important;min-height:72px!important}
