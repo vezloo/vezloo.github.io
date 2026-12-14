@@ -353,3 +353,50 @@ body.post-mode .compact-footer{background:#202447}
 .footer.compact-footer .home-language-picker .language-picker-label{display:none!important}
 .footer.compact-footer .home-language-picker #siteLanguage{width:132px!important;min-width:108px!important;max-width:46vw!important;padding:7px 25px 7px 10px!important;font-size:11px!important}
 @media(min-width:621px){.footer.compact-footer{padding:12px 7vw 84px!important}}
+
+
+/* Final homepage reference treatment: side-by-side brand lockup and tiny language control */
+@media (min-width:621px){
+  .topbar .brand-lockup{align-items:center!important;justify-content:flex-start!important;gap:clamp(12px,2.2vw,28px)!important}
+  .topbar .brand-lockup .brand-wordmark{width:clamp(168px,22vw,248px)!important;max-width:38vw!important}
+  .topbar .brand-lockup .brand-tagline{font-size:clamp(16px,1.55vw,20px)!important}
+}
+@media (max-width:620px){
+  .topbar{height:76px!important;min-height:76px!important;padding:0 18px!important}
+  .topbar .brand-lockup{gap:clamp(10px,3vw,18px)!important}
+  .topbar .brand-lockup .brand-wordmark{width:clamp(150px,38vw,190px)!important;max-width:48vw!important}
+  .topbar .brand-lockup .brand-tagline{font-size:clamp(13px,3.5vw,16px)!important}
+}
+.footer.compact-footer{
+  background:transparent!important;
+  color:var(--ink)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 16px 12px!important;
+  gap:0!important;
+}
+.footer.compact-footer .home-language-picker{
+  display:flex!important;
+  align-items:center!important;
+  margin:0!important;
+  padding:0!important;
+}
+.footer.compact-footer .home-language-picker .language-picker-label{display:none!important}
+.footer.compact-footer .home-language-picker #siteLanguage{
+  appearance:auto!important;
+  width:58px!important;
+  min-width:58px!important;
+  max-width:58px!important;
+  height:32px!important;
+  padding:4px 4px 4px 7px!important;
+  border:1px solid #dce6df!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  color:#17352e!important;
+  font-size:11px!important;
+  line-height:1!important;
+}
