@@ -454,3 +454,81 @@ body.post-mode .compact-footer{background:#202447}
   .footer.compact-footer .footer-brand .brand-wordmark{width:145px!important}
   .footer.compact-footer .footer-brand-note{font-size:14px!important}
 }
+
+
+/* Final compact footer: logo, secondary tagline and language control on one short row */
+.footer.compact-footer{
+  background:#f6f8f5!important;
+  color:#17352e!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:nowrap!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 16px!important;
+  border-top:1px solid #e3eae4!important;
+}
+.footer.compact-footer .footer-brand-lockup{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+}
+.footer.compact-footer .footer-brand{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  line-height:1!important;
+}
+.footer.compact-footer .footer-brand .brand-wordmark{
+  display:block!important;
+  width:clamp(132px,38vw,168px)!important;
+  max-width:42vw!important;
+  height:auto!important;
+}
+.footer.compact-footer .footer-brand-note{
+  display:inline-block!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  color:#789b8a!important;
+  font:italic 400 12px/1.15 'DM Serif Display',Georgia,serif!important;
+  white-space:nowrap!important;
+}
+.footer.compact-footer .home-language-picker{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+}
+.footer.compact-footer .home-language-picker .language-picker-label{display:none!important}
+.footer.compact-footer .home-language-picker #siteLanguage{
+  appearance:auto!important;
+  width:48px!important;
+  min-width:48px!important;
+  max-width:48px!important;
+  height:28px!important;
+  padding:2px 2px 2px 5px!important;
+  border:1px solid #dce6df!important;
+  border-radius:7px!important;
+  background:#fff!important;
+  color:#17352e!important;
+  font-size:10px!important;
+  line-height:1!important;
+}
+@media(max-width:390px){
+  .footer.compact-footer{padding:7px 10px!important;gap:5px!important}
+  .footer.compact-footer .footer-brand-lockup{gap:6px!important}
+  .footer.compact-footer .footer-brand .brand-wordmark{width:clamp(118px,36vw,140px)!important;max-width:39vw!important}
+  .footer.compact-footer .footer-brand-note{font-size:10px!important;letter-spacing:-.15px!important}
+  .footer.compact-footer .home-language-picker #siteLanguage{width:44px!important;min-width:44px!important;max-width:44px!important}
+}
