@@ -856,3 +856,35 @@ body.post-mode .compact-footer{background:#202447}
     right:14px!important;bottom:6px!important;font-size:10px!important;
   }
 }
+
+
+/* Header balance refinement: stronger brand and tagline, without adding header height */
+.topbar,.topbar.app-topbar{
+  height:76px!important;
+  min-height:76px!important;
+}
+.topbar .brand-lockup .brand-wordmark,
+.topbar.app-topbar .brand-lockup .brand-wordmark{
+  width:clamp(150px,41vw,174px)!important;
+  max-width:46vw!important;
+}
+.topbar .brand-lockup .brand-tagline,
+.topbar.app-topbar .brand-lockup .brand-tagline{
+  right:16px!important;
+  bottom:10px!important;
+  font-size:clamp(14px,3.9vw,16px)!important;
+  letter-spacing:.05px!important;
+}
+@media(max-width:380px){
+  .topbar .brand-lockup .brand-wordmark,
+  .topbar.app-topbar .brand-lockup .brand-wordmark{
+    width:clamp(140px,39vw,154px)!important;
+    max-width:44vw!important;
+  }
+  .topbar .brand-lockup .brand-tagline,
+  .topbar.app-topbar .brand-lockup .brand-tagline{
+    right:14px!important;
+    bottom:9px!important;
+    font-size:13px!important;
+  }
+}
