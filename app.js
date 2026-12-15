@@ -190,7 +190,7 @@ async function lookupIndianPin(pin){
  if(!response.ok)throw new Error('Postal verification is temporarily unavailable. Try again.');
  const result=await response.json(),offices=result?.[0]?.Status==='Success'?result[0].PostOffice||[]:[];
  if(!offices.length)throw new Error('This PIN code was not found in postal records.');
- return {district:offices[0].District,state:offices[0].State,offices};
+ return {district:offices[0].District,state:offices[0].State};
 }
 async function createVerifiedTaskDraft(payload){
  const {data,error}=await db.functions.invoke('create-task-draft',{body:payload});
@@ -200,35 +200,37 @@ async function createVerifiedTaskDraft(payload){
  return data;
 }
 function setupLocationTools(){
- const pin=$('#pinInput'),city=$('#cityInput'),status=$('#locationStatus'),button=$('#detectLocationButton');
- const show=(message)=>{if(status)status.textContent=message;};
+ const pin=$('#pinInput'),city=$('#cityInput'),state=$('#stateInput'),status=$('#locationStatus'),locality=$('#localityInput');
+ const show=message=>{if(status)status.textContent=message;};
+ let request=0;
+ pin?.addEventListener('input',()=>{
+  if(city)city.value='';if(state)state.value='';
+  if(locality)locality.disabled=true;
+  if(pin.value.length===6)show('Verifying PIN code…');else show('Enter your six-digit PIN code first.');
+ });
  pin?.addEventListener('blur',async()=>{
   if(String($('#postType')?.value).toLowerCase()==='remote'||!pin.value.trim())return;
-  try{const found=await lookupIndianPin(pin.value);if(city)city.value=found.district;show('Verified postal area: '+found.district+', '+found.state+'.');}
-  catch(e){show(e.message);}
- });
- button?.addEventListener('click',()=>{
-  if(!navigator.geolocation){show('GPS is not available in this browser. Enter your location manually.');return;}
-  button.disabled=true;show('Detecting your location…');
-  navigator.geolocation.getCurrentPosition(async position=>{
-   try{
-    const {latitude,longitude}=position.coords;
-    const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&zoom=10&addressdetails=1',{headers:{Accept:'application/json'}});
-    if(!response.ok)throw new Error('Could not detect your postal area. Enter it manually.');
-    const data=await response.json(),a=data.address||{};
-    const detectedCity=a.city||a.town||a.village||a.municipality||a.county||a.state_district||'';
-    const detectedPin=String(a.postcode||'').match(/\b[1-9][0-9]{5}\b/)?.[0]||'';
-    if(detectedCity&&city)city.value=detectedCity;
-    if(detectedPin&&pin){pin.value=detectedPin;const found=await lookupIndianPin(detectedPin);city.value=found.district;show('Location detected and PIN verified: '+found.district+', '+found.state+'.');}
-    else show('Location detected, but a PIN code was not returned. Enter your six-digit PIN.');
-   }catch(e){show(e.message||'Location detection failed.');}
-   finally{button.disabled=false;}
-  },error=>{button.disabled=false;show(error.code===1?'Location permission was denied. Enter city and PIN manually.':'Could not access GPS. Check device location settings.');},{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+  const current=++request;
+  try{
+   const found=await lookupIndianPin(pin.value);
+   if(current!==request)return;
+   if(city)city.value=found.district;
+   if(state)state.value=found.state;
+   if(locality)locality.disabled=false;
+   show('PIN verified. Add your locality, area or nearby landmark.');
+  }catch(e){if(current!==request)return;show(e.message);}
  });
 }
-
-function updateLocation(){const remote=String($('#postType')?.value||'').toLowerCase()==='remote',city=$('#cityInput'),pin=$('#pinInput');if($('#cityField'))$('#cityField').style.display=remote?'none':'';if($('#pinField'))$('#pinField').style.display=remote?'none':'';if($('#detectLocationButton'))$('#detectLocationButton').style.display=remote?'none':'';if($('#locationStatus'))$('#locationStatus').style.display=remote?'none':'';if(city){city.required=!remote;if(remote)city.value='';}if(pin){pin.required=!remote;if(remote)pin.value='';}}
-
+function updateLocation(){
+ const remote=String($('#postType')?.value||'').toLowerCase()==='remote';
+ ['#cityField','#stateField','#pinField','#localityField','#locationStatus'].forEach(id=>{const el=$(id);if(el)el.style.display=remote?'none':'';});
+ const pin=$('#pinInput'),city=$('#cityInput'),state=$('#stateInput'),locality=$('#localityInput');
+ if(remote){if(pin)pin.value='';if(city)city.value='';if(state)state.value='';if(locality){locality.value='';locality.disabled=true;}}
+ if(pin)pin.required=!remote;
+ if(city){city.required=!remote;city.readOnly=true;}
+ if(state){state.required=!remote;state.readOnly=true;}
+ if(locality){locality.required=!remote;if(!remote&&city?.value)locality.disabled=false;}
+}
 async function uploadTaskPhotos(taskId){
  const input=$('#taskPhotoInput'),files=Array.from(input?.files||[]);
  if(!files.length)return [];
@@ -256,7 +258,7 @@ async function getTaskPhotoMarkup(taskId){
  return '<div class="task-photo-gallery"><h3>Work area & reference photos</h3><div class="task-photo-grid">'+r.data.map(p=>{const u=db.storage.from('task-photos').getPublicUrl(p.storage_path).data.publicUrl;return '<a href="'+esc(u)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(u)+'" alt="Task reference photo"></a>';}).join('')+'</div><p class="muted">Photos are visual references. Confirm measurements, access and actual work conditions before agreeing to the task.</p></div>';
 }
 
-async function saveDraft(e){e.preventDefault();if(!user){toast('Please log in before saving a task.');return openAuth('login');}const f=e.currentTarget;if(!f.reportValidity())return;const b=f.querySelector('[type=submit]'),v=new FormData(f),title=String(v.get('title')||'').trim(),description=String(v.get('description')||'').trim(),category=String(v.get('category')||'').trim(),remote=String(v.get('type')||'Local').toLowerCase()==='remote',city=String(v.get('city')||'').trim(),pin=String(v.get('pin')||'').trim(),pay=Number(v.get('pay')),workers=Number(v.get('workers')),date=String(v.get('deadline')||'');if(!title||!description||!category)return toast('Complete all required task details.');if(!Number.isFinite(pay)||pay<=0||pay>1e7)return toast('Enter a valid payment amount.');if(!Number.isInteger(workers)||workers<1||workers>100)return toast('Workers needed must be between 1 and 100.');if(!remote&&!city)return toast('Enter the city for this local task.');if(!remote&&!/^[0-9]{6}$/.test(pin))return toast('Enter a valid 6-digit PIN code.');const deadline=new Date(`${date}T23:59:59`);if(!date||Number.isNaN(deadline.getTime())||deadline.getTime()<=Date.now())return toast('The task deadline must be in the future.');const label=b?.textContent||'Save task as draft';busy(b,true,label);try{const made=await createVerifiedTaskDraft({title,description,category,task_type:remote?'remote':'local',city:remote?null:city,pincode:remote?null:pin,payment_per_worker:pay,workers_needed:workers,deadline:deadline.toISOString()});try{await uploadTaskPhotos(made.task_id);}catch(photoError){console.error(photoError);toast('Task saved, but photo upload failed: '+photoError.message);}f.reset();updateLocation();updateFee();toast('Task saved privately as a draft. It is not visible to workers.');await loadDashboard();}catch(err){console.error(err);toast(err.message||'Task could not be saved.');}finally{busy(b,false,label);}}
+async function saveDraft(e){e.preventDefault();if(!user){toast('Please log in before saving a task.');return openAuth('login');}const f=e.currentTarget;if(!f.reportValidity())return;const b=f.querySelector('[type=submit]'),v=new FormData(f),title=String(v.get('title')||'').trim(),description=String(v.get('description')||'').trim(),category=String(v.get('category')||'').trim(),remote=String(v.get('type')||'Local').toLowerCase()==='remote',city=String(v.get('city')||'').trim(),pin=String(v.get('pin')||'').trim(),locality=String(v.get('locality')||'').trim(),pay=Number(v.get('pay')),workers=Number(v.get('workers')),date=String(v.get('deadline')||'');if(!title||!description||!category)return toast('Complete all required task details.');if(!Number.isFinite(pay)||pay<=0||pay>1e7)return toast('Enter a valid payment amount.');if(!Number.isInteger(workers)||workers<1||workers>100)return toast('Workers needed must be between 1 and 100.');if(!remote&&(!city||!String(v.get('state')||'').trim()))return toast('Verify your PIN code first.');if(!remote&&!locality)return toast('Enter your locality, area or a nearby landmark.');if(!remote&&!/^[1-9][0-9]{5}$/.test(pin))return toast('Enter a valid 6-digit PIN code.');const deadline=new Date(`${date}T23:59:59`);if(!date||Number.isNaN(deadline.getTime())||deadline.getTime()<=Date.now())return toast('The task deadline must be in the future.');const label=b?.textContent||'Save task as draft';busy(b,true,label);try{const made=await createVerifiedTaskDraft({title,description,category,task_type:remote?'remote':'local',city:remote?null:city,pincode:remote?null:pin,locality:remote?null:locality,payment_per_worker:pay,workers_needed:workers,deadline:deadline.toISOString()});try{await uploadTaskPhotos(made.task_id);}catch(photoError){console.error(photoError);toast('Task saved, but photo upload failed: '+photoError.message);}f.reset();updateLocation();updateFee();toast('Task saved privately as a draft. It is not visible to workers.');await loadDashboard();}catch(err){console.error(err);toast(err.message||'Task could not be saved.');}finally{busy(b,false,label);}}
 function showMoreMenu(){const adminLink=user?.app_metadata?.role==='admin'?'<a class="btn primary full-btn" href="admin.html">Admin panel →</a>':'';openModal(`<div class="more-menu"><p class="eyebrow">YOUR VEZLOO</p><h2 id="modalTitle">More options</h2><p class="muted">Everything else, kept neatly in one place.</p><div class="more-menu-grid">${adminLink}<a class="btn light full-btn" href="profile.html">My profile →</a><a class="btn light full-btn" href="notifications.html">Notifications →</a><a class="btn light full-btn" href="payments.html">Payments →</a><a class="btn light full-btn" href="disputes.html">Help with a task / disputes →</a><a class="btn light full-btn" href="verification.html">Verification →</a><a class="btn light full-btn" href="how-it-works.html">How VEZLOO works →</a><a class="btn light full-btn" href="contact.html">Contact & support →</a><a class="btn light full-btn" href="terms.html">Terms & conditions →</a><a class="btn light full-btn" href="privacy.html">Privacy policy →</a><a class="btn light full-btn" href="refund.html">Cancellation & refunds →</a></div><p class="muted">Support: raavibishnoi53@gmail.com</p></div>`);}
 function setupTaskPhotoPreview(){const input=$('#taskPhotoInput'),preview=$('#taskPhotoPreview');if(!input||!preview)return;input.addEventListener('change',()=>{const files=Array.from(input.files||[]);if(files.length>5){toast('You can upload up to 5 photos.');input.value='';preview.innerHTML='';return;}if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024)){toast('Use JPG, PNG or WebP images up to 5 MB each.');input.value='';preview.innerHTML='';return;}preview.innerHTML='';files.forEach(file=>{const img=document.createElement('img');img.alt='Selected task photo preview';img.src=URL.createObjectURL(file);preview.appendChild(img);});});}
 function addWhatsAppContact(){
