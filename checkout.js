@@ -7,10 +7,10 @@ async function loadRetryDraft(){
  const start=async()=>{
   if(!db||!user)return;
   try{
-   const {data:t,error}=await db.from('tasks').select('id,title,description,category,task_type,city,state,pincode,locality,payment_per_worker,workers_needed,deadline,status,customer_id').eq('id',retryId).maybeSingle();
+   const {data:t,error}=await db.from('tasks').select('id,title,description,category,task_type,city,state,pincode,post_office,house_details,locality,landmark,latitude,longitude,payment_per_worker,workers_needed,deadline,status,customer_id').eq('id',retryId).maybeSingle();
    if(error||!t||t.customer_id!==user.id||t.status!=='draft'){toast('This saved draft is unavailable or has already been submitted. Check your dashboard.');return;}
    const f=document.getElementById('postForm');if(!f)return;
-   const values={title:t.title,description:t.description,category:t.category,type:t.task_type==='remote'?'Remote':'Local',city:t.city||'',state:t.state||'',pin:t.pincode||'',locality:t.locality||'',pay:t.payment_per_worker,workers:t.workers_needed,deadline:t.deadline?new Date(t.deadline).toISOString().slice(0,10):''};
+   const values={title:t.title,description:t.description,category:t.category,type:t.task_type==='remote'?'Remote':'Local',pin:t.pincode||'',post_office:t.post_office||'',house_details:t.house_details||'',locality:t.locality||'',landmark:t.landmark||'',latitude:t.latitude||'',longitude:t.longitude||'',pay:t.payment_per_worker,workers:t.workers_needed,deadline:t.deadline?new Date(t.deadline).toISOString().slice(0,10):''};
    Object.entries(values).forEach(([name,value])=>{const el=f.elements.namedItem(name);if(el)el.value=String(value);});
    document.getElementById('postType')?.dispatchEvent(new Event('change'));
    f.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);
@@ -44,7 +44,7 @@ async function beginVezlooCheckout(){
    if(!remote&&!String(v.get('locality')||'').trim())throw new Error('Enter your locality, area or a nearby landmark.');
    if(!remote&&!/^[1-9][0-9]{5}$/.test(String(v.get('pin')||'')))throw new Error('Enter a valid 6-digit PIN code.');
    if(!date||Number.isNaN(deadline.getTime())||deadline.getTime()<=Date.now())throw new Error('Choose a future deadline.');
-   const payload={customer_id:user.id,title:String(v.get('title')).trim(),description:String(v.get('description')).trim(),category:String(v.get('category')).trim(),task_type:remote?'remote':'local',city:remote?null:String(v.get('city')||'').trim(),pincode:remote?null:String(v.get('pin')||'').trim(),locality:remote?null:String(v.get('locality')||'').trim(),skills:[],payment_per_worker:pay,workers_needed:workers,deadline:deadline.toISOString(),status:'draft',admin_approved:false};
+   const payload={customer_id:user.id,title:String(v.get('title')).trim(),description:String(v.get('description')).trim(),category:String(v.get('category')).trim(),task_type:remote?'remote':'local',city:null,state:null,pincode:remote?null:String(v.get('pin')||'').trim(),post_office:remote?null:String(v.get('post_office')||'').trim(),house_details:remote?null:String(v.get('house_details')||'').trim(),locality:remote?null:String(v.get('locality')||'').trim(),landmark:remote?null:String(v.get('landmark')||'').trim(),latitude:remote?null:(v.get('latitude')?Number(v.get('latitude')):null),longitude:remote?null:(v.get('longitude')?Number(v.get('longitude')):null),skills:[],payment_per_worker:pay,workers_needed:workers,deadline:deadline.toISOString(),status:'draft',admin_approved:false};
    const made=await createVerifiedTaskDraft(payload);taskId=made.task_id;pendingDraftId=taskId;
   }
   await uploadTaskPhotos(taskId);
