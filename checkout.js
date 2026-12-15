@@ -50,7 +50,8 @@ async function beginVezlooCheckout(){
   await uploadTaskPhotos(taskId);
   const {data,error}=await db.functions.invoke('create-cashfree-order',{body:{task_id:taskId}});
   if(error){let message=error.message;try{const detail=await error.context.json();message=detail.error||message;}catch{}throw new Error(message);}if(data?.error)throw new Error(data.error);
-  if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment session.');
+  if(data?.payment_link_url){window.location.assign(data.payment_link_url);return;}
+  if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment link or payment session.');
   if(typeof Cashfree!=='function')throw new Error('Secure checkout library did not load. Refresh and retry.');
   const cashfree=Cashfree({mode:data.mode==='production'?'production':'sandbox'});
   const returnUrl='https://vezloo.github.io/payment-return.html?order_id='+encodeURIComponent(data.order_id);
