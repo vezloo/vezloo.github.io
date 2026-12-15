@@ -916,3 +916,9 @@ body.post-mode .compact-footer{background:#202447}
   .nearby-location-control label{justify-content:space-between;width:100%}
   .nearby-location-control #useNearbyLocation{width:100%}
 }
+
+/* Make every modal's exit control obvious and easy to tap */
+.modal{position:relative}
+.modal-close{z-index:20;position:sticky;float:right;top:0;right:0;margin:-12px -8px 4px 10px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #dce5df;border-radius:50%;background:#f0f4f1;color:#17352e;font-size:26px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(20,45,35,.12)}
+.modal-close:hover{background:#e1ebe4;color:#10251f}
+.modal-close:focus-visible{outline:3px solid #789b8a;outline-offset:2px}
