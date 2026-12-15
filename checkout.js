@@ -40,7 +40,6 @@ async function beginVezlooCheckout(){
    const pay=Number(v.get('pay')),workers=Number(v.get('workers'));
    if(!Number.isFinite(pay)||pay<=0||pay>1e7)throw new Error('Enter a valid task amount.');
    if(!Number.isInteger(workers)||workers<1||workers>100)throw new Error('Workers needed must be between 1 and 100.');
-    
    if(!remote&&!String(v.get('locality')||'').trim())throw new Error('Enter your locality, area or a nearby landmark.');
    if(!remote&&!/^[1-9][0-9]{5}$/.test(String(v.get('pin')||'')))throw new Error('Enter a valid 6-digit PIN code.');
    if(!date||Number.isNaN(deadline.getTime())||deadline.getTime()<=Date.now())throw new Error('Choose a future deadline.');
@@ -50,17 +49,13 @@ async function beginVezlooCheckout(){
   await uploadTaskPhotos(taskId);
   const {data,error}=await db.functions.invoke('create-cashfree-order',{body:{task_id:taskId}});
   if(error){let message=error.message;try{const detail=await error.context.json();message=detail.error||message;}catch{}throw new Error(message);}if(data?.error)throw new Error(data.error);
-  if(data?.payment_link_url){window.location.assign(data.payment_link_url);return;}
-  if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment link or payment session.');
+  if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment session.');
   if(typeof Cashfree!=='function')throw new Error('Secure checkout library did not load. Refresh and retry.');
   const cashfree=Cashfree({mode:data.mode==='production'?'production':'sandbox'});
   const returnUrl='https://vezloo.github.io/payment-return.html?order_id='+encodeURIComponent(data.order_id);
   const checkoutResult=await cashfree.checkout({paymentSessionId:data.payment_session_id,redirectTarget:'_self'});
-  // Cashfree normally navigates to order_meta.return_url. Some mobile browsers resolve
-  // the SDK promise with paymentDetails without completing the top-level navigation.
   if(checkoutResult?.paymentDetails){window.location.assign(returnUrl);return;}
   if(checkoutResult?.error){console.error('Cashfree checkout result:',checkoutResult.error);toast('Payment status is being verified. Do not pay again.');}
-
  }catch(e){console.error(e);toast(e.message||'Checkout could not start. Your task draft has not been published.');}
  finally{busy(b,false,'Continue to secure payment →');}
 }
