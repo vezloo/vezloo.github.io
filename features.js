@@ -71,6 +71,36 @@ async function loadAdmin(){
 window.addEventListener('vezloo:ready',initVezlooFeatures);
 
 async function loadPaymentHistory(){
+ const el=document.getElementById('paymentHistory');if(!el)return;
+ const [r,rr]=await Promise.all([
+  db.from('payments').select('id,task_id,task_amount,customer_fee,amount_due,currency,status,provider,provider_order_id,created_at,paid_at').eq('customer_id',user.id).order('created_at',{ascending:false}),
+  db.from('payment_refunds').select('payment_id,provider_refund_id,amount,status,provider_status,provider_arn,requested_at,processed_at').eq('customer_id',user.id).order('requested_at',{ascending:false})
+ ]);
+ if(r.error){el.textContent='Could not load payments: '+r.error.message;return;}
+ const refunds=new Map((rr.data||[]).map(x=>[x.payment_id,x]));
+ const taskIds=[...new Set((r.data||[]).map(x=>x.task_id))];
+ const tr=taskIds.length?await db.from('tasks').select('id,title,status').in('id',taskIds):{data:[]};
+ const taskMap=new Map((tr.data||[]).map(x=>[x.id,x]));
+ el.innerHTML=(r.data||[]).length?(r.data||[]).map(p=>{
+  const refund=refunds.get(p.id),task=taskMap.get(p.task_id);
+  const canRefund=p.status==='paid'&&task?.status==='open'&&!refund;
+  const refundLine=refund?'<p>Refund: '+featureEsc(refund.status)+' · '+money(refund.amount)+' · '+featureEsc(refund.provider_status||'Awaiting gateway update')+(refund.provider_arn?' · ARN '+featureEsc(refund.provider_arn):'')+'</p>':'';
+  return '<article class="notification-item"><div><b>'+money(p.amount_due||Number(p.task_amount)+Number(p.customer_fee))+' '+featureEsc(p.currency)+'</b><p>'+featureEsc(task?.title||'Task payment')+' · Task amount '+money(p.task_amount)+' · Platform fee '+money(p.customer_fee)+'</p><small>'+featureEsc(p.provider)+' · '+featureEsc(p.status)+' · '+new Date(p.created_at).toLocaleString('en-IN')+'</small>'+(p.paid_at?'<p>Paid '+new Date(p.paid_at).toLocaleString('en-IN')+'</p>':'')+refundLine+(canRefund?'<button class="small-btn danger-btn" type="button" data-request-refund="'+featureEsc(p.id)+'">Cancel task & request full refund</button>':'')+'</div></article>';
+ }).join(''):'<div class="empty">No payment records yet. Your payment history will appear here after checkout.</div>';
+ el.querySelectorAll('[data-request-refund]').forEach(b=>b.addEventListener('click',async()=>{
+  const reason=prompt('Reason for cancelling this task and requesting a refund:','Task no longer required');
+  if(reason===null)return;
+  if(!confirm('This will cancel the task and request a full refund. Continue?'))return;
+  const label=b.textContent;b.disabled=true;b.textContent='Requesting refund…';
+  try{
+   const {data,error}=await db.functions.invoke('request-task-refund',{body:{payment_id:b.dataset.requestRefund,reason}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   toast(data?.message||'Refund request submitted.');
+   await loadPaymentHistory();
+  }catch(e){console.error(e);toast(e.message||'Refund request failed. Contact support.');b.disabled=false;b.textContent=label;}
+ }));
+}
  const el=document.getElementById('paymentHistory');const r=await db.from('payments').select('id,task_id,task_amount,customer_fee,amount_due,currency,status,provider,provider_order_id,created_at,paid_at').eq('customer_id',user.id).order('created_at',{ascending:false});
  if(r.error){el.textContent='Could not load payments: '+r.error.message;return;}
  el.innerHTML=(r.data||[]).length?(r.data||[]).map(p=>'<article class="notification-item"><div><b>'+money(p.amount_due||Number(p.task_amount)+Number(p.customer_fee))+' '+featureEsc(p.currency)+'</b><p>Task amount '+money(p.task_amount)+' · Customer fee '+money(p.customer_fee)+'</p><small>'+featureEsc(p.provider)+' · '+featureEsc(p.status)+' · '+new Date(p.created_at).toLocaleString('en-IN')+'</small>'+(p.paid_at?'<p>Paid '+new Date(p.paid_at).toLocaleString('en-IN')+'</p>':'')+'</div></article>').join(''):'<div class="empty">No payment records yet. Your payment history will appear here after checkout.</div>';
