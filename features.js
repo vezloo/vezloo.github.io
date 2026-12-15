@@ -107,7 +107,3 @@ async function loadPaymentHistory(){
   }catch(e){console.error(e);toast(e.message||'Refund request failed. Contact support.');b.disabled=false;b.textContent=label;}
  }));
 }
- const el=document.getElementById('paymentHistory');const r=await db.from('payments').select('id,task_id,task_amount,customer_fee,amount_due,currency,status,provider,provider_order_id,created_at,paid_at').eq('customer_id',user.id).order('created_at',{ascending:false});
- if(r.error){el.textContent='Could not load payments: '+r.error.message;return;}
- el.innerHTML=(r.data||[]).length?(r.data||[]).map(p=>'<article class="notification-item"><div><b>'+money(p.amount_due||Number(p.task_amount)+Number(p.customer_fee))+' '+featureEsc(p.currency)+'</b><p>Task amount '+money(p.task_amount)+' · Customer fee '+money(p.customer_fee)+'</p><small>'+featureEsc(p.provider)+' · '+featureEsc(p.status)+' · '+new Date(p.created_at).toLocaleString('en-IN')+'</small>'+(p.paid_at?'<p>Paid '+new Date(p.paid_at).toLocaleString('en-IN')+'</p>':'')+'</div></article>').join(''):'<div class="empty">No payment records yet. Your payment history will appear here after checkout.</div>';
-}
