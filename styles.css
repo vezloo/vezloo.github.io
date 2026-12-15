@@ -888,3 +888,31 @@ body.post-mode .compact-footer{background:#202447}
     font-size:13px!important;
   }
 }
+
+
+/* Nearby task radius controls */
+.nearby-tools{
+  display:flex;flex-direction:column;gap:8px;
+  margin:16px 0 18px;padding:14px 16px;
+  border:1px solid #dce8e1;border-radius:16px;
+  background:#f7faf8;
+}
+.nearby-location-control{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+}
+.nearby-location-control label{
+  display:flex;align-items:center;gap:8px;
+  color:#315344;font-size:13px;font-weight:600;
+}
+.nearby-location-control select{
+  min-width:112px;padding:9px 30px 9px 11px;
+  border:1px solid #d4e1d8;border-radius:10px;
+  background:#fff;color:#17352e;font:inherit;
+}
+.nearby-tools #nearbyStatus{margin:0;font-size:12px;line-height:1.5}
+@media(max-width:420px){
+  .nearby-location-control{align-items:stretch}
+  .nearby-location-control label{justify-content:space-between;width:100%}
+  .nearby-location-control #useNearbyLocation{width:100%}
+}
