@@ -53,7 +53,13 @@ async function beginVezlooCheckout(){
   if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment session.');
   if(typeof Cashfree!=='function')throw new Error('Secure checkout library did not load. Refresh and retry.');
   const cashfree=Cashfree({mode:data.mode==='production'?'production':'sandbox'});
-  await cashfree.checkout({paymentSessionId:data.payment_session_id,redirectTarget:'_self'});
+  const returnUrl='https://vezloo.github.io/payment-return.html?order_id='+encodeURIComponent(data.order_id);
+  const checkoutResult=await cashfree.checkout({paymentSessionId:data.payment_session_id,redirectTarget:'_self'});
+  // Cashfree normally navigates to order_meta.return_url. Some mobile browsers resolve
+  // the SDK promise with paymentDetails without completing the top-level navigation.
+  if(checkoutResult?.paymentDetails){window.location.assign(returnUrl);return;}
+  if(checkoutResult?.error){console.error('Cashfree checkout result:',checkoutResult.error);toast('Payment status is being verified. Do not pay again.');}
+
  }catch(e){console.error(e);toast(e.message||'Checkout could not start. Your task draft has not been published.');}
  finally{busy(b,false,'Continue to secure payment →');}
 }
