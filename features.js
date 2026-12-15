@@ -77,7 +77,13 @@ async function loadPaymentHistory(){
   db.from('payment_refunds').select('payment_id,provider_refund_id,amount,status,provider_status,provider_arn,requested_at,processed_at').eq('customer_id',user.id).order('requested_at',{ascending:false})
  ]);
  if(r.error){el.textContent='Could not load payments: '+r.error.message;return;}
- const refunds=new Map((rr.data||[]).map(x=>[x.payment_id,x]));
+ const refundRows=rr.data||[];
+ await Promise.all(refundRows.filter(x=>x.status==='pending').map(async x=>{
+  const {data,error}=await db.functions.invoke('get-task-refund-status',{body:{payment_id:x.payment_id}});
+  if(!error&&data&&!data.error){x.status=data.status;x.provider_status=data.provider_status;x.provider_arn=data.arn;x.processed_at=data.processed_at;}
+ }));
+ const refunds=new Map(refundRows.map(x=>[x.payment_id,x]));
+ for(const p of r.data||[]){const rf=refunds.get(p.id);if(rf?.status==='processed')p.status='refunded';else if(rf?.status==='pending')p.status='refund_pending';else if(rf?.status==='failed'&&p.status==='refund_pending')p.status='paid';}
  const taskIds=[...new Set((r.data||[]).map(x=>x.task_id))];
  const tr=taskIds.length?await db.from('tasks').select('id,title,status').in('id',taskIds):{data:[]};
  const taskMap=new Map((tr.data||[]).map(x=>[x.id,x]));
