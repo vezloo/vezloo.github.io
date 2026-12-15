@@ -40,7 +40,7 @@ async function beginVezlooCheckout(){
    const pay=Number(v.get('pay')),workers=Number(v.get('workers'));
    if(!Number.isFinite(pay)||pay<=0||pay>1e7)throw new Error('Enter a valid task amount.');
    if(!Number.isInteger(workers)||workers<1||workers>100)throw new Error('Workers needed must be between 1 and 100.');
-   if(!remote&&(!String(v.get('city')||'').trim()||!String(v.get('state')||'').trim()))throw new Error('Verify your PIN code first.');
+    
    if(!remote&&!String(v.get('locality')||'').trim())throw new Error('Enter your locality, area or a nearby landmark.');
    if(!remote&&!/^[1-9][0-9]{5}$/.test(String(v.get('pin')||'')))throw new Error('Enter a valid 6-digit PIN code.');
    if(!date||Number.isNaN(deadline.getTime())||deadline.getTime()<=Date.now())throw new Error('Choose a future deadline.');
