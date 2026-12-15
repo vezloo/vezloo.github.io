@@ -227,7 +227,7 @@ function setupLocationTools(){
  });
 }
 
-function updateLocation(){const remote=String($('#postType')?.value||'').toLowerCase()==='remote',city=$('#cityInput'),pin=$('#pinInput');if($('#cityField'))$('#cityField').style.display=remote?'none':'';if($('#pinField'))$('#pinField').style.display=remote?'none':'';if(city){city.required=!remote;if(remote)city.value='';}if(pin){pin.required=!remote;if(remote)pin.value='';}}
+function updateLocation(){const remote=String($('#postType')?.value||'').toLowerCase()==='remote',city=$('#cityInput'),pin=$('#pinInput');if($('#cityField'))$('#cityField').style.display=remote?'none':'';if($('#pinField'))$('#pinField').style.display=remote?'none':'';if($('#detectLocationButton'))$('#detectLocationButton').style.display=remote?'none':'';if($('#locationStatus'))$('#locationStatus').style.display=remote?'none':'';if(city){city.required=!remote;if(remote)city.value='';}if(pin){pin.required=!remote;if(remote)pin.value='';}}
 
 async function uploadTaskPhotos(taskId){
  const input=$('#taskPhotoInput'),files=Array.from(input?.files||[]);
