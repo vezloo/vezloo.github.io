@@ -43,7 +43,7 @@ async function beginVezlooCheckout(){
    if(!remote&&!/^[0-9]{6}$/.test(String(v.get('pin')||'')))throw new Error('Enter a valid 6-digit PIN code.');
    if(!date||Number.isNaN(deadline.getTime())||deadline.getTime()<=Date.now())throw new Error('Choose a future deadline.');
    const payload={customer_id:user.id,title:String(v.get('title')).trim(),description:String(v.get('description')).trim(),category:String(v.get('category')).trim(),task_type:remote?'remote':'local',city:remote?null:String(v.get('city')||'').trim(),pincode:remote?null:String(v.get('pin')||'').trim(),skills:[],payment_per_worker:pay,workers_needed:workers,deadline:deadline.toISOString(),status:'draft',admin_approved:false};
-   const made=await db.from('tasks').insert(payload).select('id').single();if(made.error)throw made.error;taskId=made.data.id;pendingDraftId=taskId;
+   const made=await createVerifiedTaskDraft(payload);taskId=made.task_id;pendingDraftId=taskId;
   }
   await uploadTaskPhotos(taskId);
   const {data,error}=await db.functions.invoke('create-cashfree-order',{body:{task_id:taskId}});
