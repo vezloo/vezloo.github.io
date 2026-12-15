@@ -1,5 +1,30 @@
 'use strict';
 let pendingDraftId=null;
+
+async function loadRetryDraft(){
+ const retryId=new URLSearchParams(location.search).get('retry');
+ if(!retryId)return;
+ const start=async()=>{
+  if(!db||!user)return;
+  try{
+   const {data:t,error}=await db.from('tasks').select('id,title,description,category,task_type,city,pincode,payment_per_worker,workers_needed,deadline,status,customer_id').eq('id',retryId).maybeSingle();
+   if(error||!t||t.customer_id!==user.id||t.status!=='draft'){toast('This saved draft is unavailable or has already been submitted. Check your dashboard.');return;}
+   const f=document.getElementById('postForm');if(!f)return;
+   const values={title:t.title,description:t.description,category:t.category,type:t.task_type==='remote'?'Remote':'Local',city:t.city||'',pin:t.pincode||'',pay:t.payment_per_worker,workers:t.workers_needed,deadline:t.deadline?new Date(t.deadline).toISOString().slice(0,10):''};
+   Object.entries(values).forEach(([name,value])=>{const el=f.elements.namedItem(name);if(el)el.value=String(value);});
+   document.getElementById('postType')?.dispatchEvent(new Event('change'));
+   f.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);
+   const save=f.querySelector('button[type="submit"]');if(save)save.hidden=true;
+   const heading=document.querySelector('.post-intro h1');if(heading)heading.textContent='Resume your saved task.';
+   const intro=document.querySelector('.post-intro > p:not(.eyebrow)');if(intro)intro.textContent='This is your existing private draft. Review the saved details below and continue to its payment.';
+   const how=document.querySelector('.post-intro .dash-card');if(how)how.hidden=true;
+   const payButton=document.getElementById('payPublishButton');if(payButton)payButton.textContent='Pay for this saved task →';
+   updateFee();
+  }catch(e){console.error(e);toast('Could not load the saved task details.');}
+ };
+ if(window.__vezlooReady)start();else window.addEventListener('vezloo:ready',start,{once:true});
+}
+loadRetryDraft();
 async function beginVezlooCheckout(){
  const f=document.getElementById('postForm');if(!f||!db)return;
  if(!user){toast('Log in before continuing to payment.');return openAuth('login');}
