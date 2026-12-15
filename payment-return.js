@@ -3,9 +3,11 @@ let paymentCheckTimer=null;
 async function checkVezlooPayment(){
  const el=document.getElementById('paymentStatus');if(!el)return;
  if(!db||!user){el.textContent='Log in with the same account used to create this task payment.';return;}
- const id=new URLSearchParams(location.search).get('order_id');if(!id){el.textContent='No payment order was provided. Open your dashboard to check your task.';return;}
+ const params=new URLSearchParams(location.search),linkId=params.get('link_id'),orderId=params.get('order_id');if(!linkId&&!orderId){el.textContent='No payment reference was provided. Open your dashboard to check your task.';return;}
  el.textContent='Checking the server-confirmed payment record…';
- const r=await db.from('payments').select('status,amount_due,currency,task_id,created_at').eq('provider_order_id',id).eq('customer_id',user.id).maybeSingle();
+ let query=db.from('payments').select('status,amount_due,currency,task_id,created_at').eq('customer_id',user.id);
+ query=linkId?query.eq('provider_link_id',linkId):query.eq('provider_order_id',orderId);
+ const r=await query.maybeSingle();
  if(r.error){el.textContent='Could not check payment: '+r.error.message;return;}
  if(!r.data){el.textContent='Payment record not found yet. Open your dashboard to check your task.';return;}
  const p=r.data;
