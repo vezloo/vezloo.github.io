@@ -25,6 +25,35 @@ async function loadRetryDraft(){
  if(window.__vezlooReady)start();else window.addEventListener('vezloo:ready',start,{once:true});
 }
 loadRetryDraft();
+function chooseVezlooPaymentMethod(){
+ return new Promise(resolve=>{
+  const overlay=document.createElement('div');
+  overlay.setAttribute('role','presentation');
+  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(12,24,20,.62);display:flex;align-items:center;justify-content:center;padding:20px;';
+  const panel=document.createElement('section');
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','vezlooPayTitle');
+  panel.style.cssText='width:min(100%,420px);background:#fff;border-radius:22px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:inherit;color:#17352e;';
+  panel.innerHTML='<h2 id="vezlooPayTitle" style="margin:0 0 8px;font-size:21px">Choose how to pay</h2><p style="margin:0 0 20px;color:#68766f;font-size:14px;line-height:1.5">Choose direct UPI app payment or use the regular Cashfree checkout.</p><button type="button" data-pay="upi" style="width:100%;padding:16px;border:0;border-radius:13px;background:#17352e;color:#fff;font-size:16px;font-weight:700;margin-bottom:10px">↗ Pay directly with a UPI app</button><button type="button" data-pay="other" style="width:100%;padding:14px;border:1px solid #d8e2dc;border-radius:13px;background:#fff;color:#17352e;font-size:15px;font-weight:600">Other methods · QR, cards, net banking</button><button type="button" data-pay="cancel" style="width:100%;padding:12px;border:0;background:transparent;color:#78857f;font-size:14px;margin-top:6px">Cancel</button>';
+  overlay.appendChild(panel);document.body.appendChild(overlay);
+  const finish=value=>{overlay.remove();resolve(value);};
+  panel.querySelectorAll('[data-pay]').forEach(btn=>btn.addEventListener('click',()=>finish(btn.dataset.pay)));
+  overlay.addEventListener('click',e=>{if(e.target===overlay)finish('cancel');});
+ });
+}
+async function launchVezlooUpiIntent(taskId){
+ const {data,error}=await db.functions.invoke('create-cashfree-upi-intent',{body:{task_id:taskId}});
+ if(error){let message=error.message;try{const detail=await error.context.json();message=detail.error||message;}catch{}throw new Error(message);}
+ if(!data||data.error)throw new Error(data?.error||'Cashfree could not start UPI app payment.');
+ if(!data.payment_url)throw new Error('Cashfree did not return a UPI payment link.');
+ const method=String(data.method||'GET').toUpperCase();
+ if(method==='POST'){
+  const form=document.createElement('form');form.method='POST';form.action=data.payment_url;form.style.display='none';
+  Object.entries(data.payload||{}).forEach(([key,value])=>{const input=document.createElement('input');input.type='hidden';input.name=key;input.value=String(value??'');form.appendChild(input);});
+  document.body.appendChild(form);form.submit();
+ }else{
+  window.location.assign(data.payment_url);
+ }
+}
 async function beginVezlooCheckout(){
  const f=document.getElementById('postForm');if(!f||!db)return;
  if(!user){toast('Log in before continuing to payment.');return openAuth('login');}
@@ -50,6 +79,15 @@ async function beginVezlooCheckout(){
   const {data,error}=await db.functions.invoke('create-cashfree-order',{body:{task_id:taskId}});
   if(error){let message=error.message;try{const detail=await error.context.json();message=detail.error||message;}catch{}throw new Error(message);}if(data?.error)throw new Error(data.error);
   if(!data?.payment_session_id)throw new Error('Gateway did not return a secure payment session.');
+  if(/Android/i.test(navigator.userAgent)){
+   const paymentChoice=await chooseVezlooPaymentMethod();
+   if(paymentChoice==='cancel')return;
+   if(paymentChoice==='upi'){
+    busy(b,true,'Opening your UPI app…');
+    await launchVezlooUpiIntent(taskId);
+    return;
+   }
+  }
   if(typeof Cashfree!=='function')throw new Error('Secure checkout library did not load. Refresh and retry.');
   const cashfree=Cashfree({mode:data.mode==='production'?'production':'sandbox'});
   const returnUrl='https://vezloo.github.io/payment-return.html?order_id='+encodeURIComponent(data.order_id);
